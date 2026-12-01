@@ -15,3 +15,24 @@ words = ["Grid", "Virtua", "Systems"]
 avoid = ["ظ"]
 # The glyphs of the glyph pictures.
 glyphs = ["a", "G", "R", "g", "&", "?"]
+
+# The original family editions keep their existing PDF links.
+[review]
+standard_dir = "proof/standard"
+
+[[review.sections]]
+title = "Virtua Grotesk family proofs"
+description = "Reading pages for Latin, Arabic and Hebrew at each named weight."
+assets = ["proof/proof.pdf"]
+[review.sections.links]
+"proof/print-proof.pdf" = "Print Proof"
+"proof/print-proof-grid.pdf" = "Print Proof with red grid"
+"proof/full-proof.pdf" = "Full Proof"
+"proof/full-proof-grid.pdf" = "Full Proof with red grid"
+
+[[review.sections]]
+title = "Drawing review"
+assets = ["diff", "render", "readme", "reference", "onboarding-review/Review-sheets"]
+[review.sections.links]
+"proof/design-review/index.html" = "Glyph comparisons and references"
+"proof/hebrew-height-comparison.png" = "Hebrew and Latin height comparison"

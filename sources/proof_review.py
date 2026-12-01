@@ -1,22 +1,23 @@
-"""Serve the Virtua Grotesk review index after running make proofs."""
+"""Build the Virtua Grotesk family proofs and serve the shared review index."""
 
 from argparse import ArgumentParser
 from functools import partial
 from html import escape
-import json
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from importlib import import_module
-from pathlib import Path
-from urllib.parse import quote, unquote, urlsplit
+from pathlib import Path, PurePosixPath
+from os import utime
+from shutil import copy2, copyfileobj
+from urllib.parse import quote, urlsplit
 from zipfile import ZipFile
 from subprocess import run
 from tempfile import TemporaryDirectory
-from threading import Lock
 from unicodedata import category, normalize
 from unittest.mock import patch
 
 from fgtools import media, media_layout, project
 from fgtools.proof_web import samples as proof_samples
+from filelock import FileLock
 from fontTools.ttLib import TTFont
 
 OUTPUT = Path(__file__).resolve().parent.parent / 'output'
@@ -35,8 +36,6 @@ GRID_PROOFS = {'print-proof-grid.pdf': 'Print Proof with red grid',
 PLOTTER = OUTPUT / 'media' / '.build' / 'plotter.rs'
 PLOT = PLOTTER.with_name('proof.pdf.plot')
 DESIGNBOT = OUTPUT.parent / '.venv' / 'bin' / 'designbot'
-proof_lock = Lock()
-proof_revision = None
 COLUMNS = (69, 309, 549)
 COLUMN_WIDTH = 224
 def right_label(font, y, text):
@@ -203,7 +202,7 @@ def grid_lines(baselines, screen=False):
         yield f'line\t{left}\t{y}\t{end}\t{y}\t0.5\t{rule}\t255'
 
 
-def proof_content():
+def proof_content(page_names):
     canvas, font_row, _, *lines = PLOT.read_text().splitlines()
     layout = project.load(OUTPUT.parent)
     font, facts = media.font_type(layout)
@@ -217,7 +216,7 @@ def proof_content():
             if instance.coordinates.get('opsz', optical_default) == optical_default
         )
     print_pages = []
-    replaced = {1}
+    replaced = {1} if not page_names or "release" in page_names else set()
     stamp = f'Version {facts["version"]}'
     reading_headings = {f'Reading, {script}' for script in SCRIPTS}
     page_number = 0
@@ -261,7 +260,7 @@ def draw_proof(folder, name, canvas, font, rows):
     result = folder / name
     plot = result.with_suffix('.plot')
     plot.write_text('\n'.join([canvas, font, f'output\t{result}', *rows]) + '\n')
-    run([str(DESIGNBOT), str(PLOTTER), '--', f'plot={plot}'], check=True)
+    run([str(DESIGNBOT), str(PLOTTER), '--output', str(result), '--', f'plot={plot}'], check=True)
     return result
 
 
@@ -269,52 +268,45 @@ def screen_rows(rows):
     for row in rows:
         fields = row.split('\t')
         command = fields[0]
-        color = {'page': 2, 'text': 5, 'line': 6}.get(command)
+        color = {'page': 2, 'text': 5, 'line': 6, 'path': 2, 'oval': 5, 'rect': 5}.get(command)
         if color is None:
             raise ValueError(f'Unsupported Full Proof drawing command: {command}')
         fields[color:color + 3] = ['0' if command == 'page' else '255'] * 3
         yield '\t'.join(fields)
 
 
-def prepare_proofs():
-    global proof_revision
-    with proof_lock:
-        revision = (PROOF.stat().st_mtime_ns, PLOT.stat().st_mtime_ns)
-        names = (*PROOF_NAMES, *GRID_PROOFS)
-        if revision == proof_revision and all(PROOF.with_name(n).exists() for n in names):
-            return
-        with TemporaryDirectory(dir=PROOF.parent) as work:
-            folder = Path(work)
-            canvas, font, print_pages, page_guides, replaced = proof_content()
-            page_start = 'page\t0\t255\t255\t255'
-            # Both editions use this page sequence. Print stops after the reading pages.
-            pages = [(page_start, *page) for page in print_pages]
-            print_count = len(pages)
-            page_number = 0
-            for row in PLOT.read_text().splitlines()[3:]:
-                if row.startswith('page\t'):
-                    page_number += 1
-                    if page_number not in replaced:
-                        pages.append([])
-                if page_number and page_number not in replaced:
-                    pages[-1].append(row)
+def prepare_proofs(page_names):
+    with TemporaryDirectory(dir=PROOF.parent) as work:
+        folder = Path(work)
+        canvas, font, print_pages, page_guides, replaced = proof_content(page_names)
+        page_start = 'page\t0\t255\t255\t255'
+        # Both editions use this page sequence. Print stops after the reading pages.
+        pages = [(page_start, *page) for page in print_pages]
+        print_count = len(pages)
+        page_number = 0
+        for row in PLOT.read_text().splitlines()[3:]:
+            if row.startswith('page\t'):
+                page_number += 1
+                if page_number not in replaced:
+                    pages.append([])
+            if page_number and page_number not in replaced:
+                pages[-1].append(row)
 
-            results = []
-            for filename in (*PROOF_NAMES, *GRID_PROOFS):
-                screen = filename.startswith('full-')
-                grid = filename in GRID_PROOFS
-                rows = []
-                for i, page in enumerate(pages if screen else pages[:print_count]):
-                    start, *content = screen_rows(page) if screen else page
-                    rows.append(start)
-                    if grid:
-                        guides = page_guides[i] if i < print_count else None
-                        rows.extend(grid_lines(guides, screen=screen))
-                    rows.extend(content)
-                results.append(draw_proof(folder, filename, canvas, font, rows))
-            for result in results:
-                result.replace(PROOF.with_name(result.name))
-        proof_revision = revision
+        results = []
+        for filename in (*PROOF_NAMES, *GRID_PROOFS):
+            screen = filename.startswith('full-')
+            grid = filename in GRID_PROOFS
+            rows = []
+            for i, page in enumerate(pages if screen else pages[:print_count]):
+                start, *content = screen_rows(page) if screen else page
+                rows.append(start)
+                if grid:
+                    guides = page_guides[i] if i < print_count else None
+                    rows.extend(grid_lines(guides, screen=screen))
+                rows.extend(content)
+            results.append(draw_proof(folder, filename, canvas, font, rows))
+        for result in results:
+            result.replace(PROOF.with_name(result.name))
 
 
 class ProofSheet(media_layout.Sheet):
@@ -370,157 +362,109 @@ def compose_proof(compose, table, job, canvas, units, colors, name):
     return sheet, None
 
 
-def link(p, title=None, thumb=False):
-    url = '/' + quote(p.relative_to(OUTPUT).as_posix())
-    name = escape(title or p.stem.replace('-', ' '))
-    picture = f'<img loading="lazy" src="{url}" alt="">' if thumb else ''
-    return f'<a href="{url}">{picture}{name}</a>'
+def review_materials():
+    """Collect the family's drawing evidence. The shared index owns proofs and media."""
+    folder = PROOF.parent / 'design-review'
+    folder.mkdir(parents=True, exist_ok=True)
+    sections = []
 
-def social_media_sections():
-    clip_dir = OUTPUT / 'x'
-    clips = []
-    for script in sorted((OUTPUT.parent / 'documentation/media/x/animations').glob('*.rs')):
-        title = script.stem.replace('-', ' ').title()
-        for suffix, label in [('', title + ' · Clean'), ('-grid', title + ' · Red Grid'), ('-crt', title + ' · CRT')]:
-            path = clip_dir / f'{script.stem}{suffix}.mp4'
-            if path.is_file():
-                clips.append((path, label))
-    if clips:
-        yield ('<details open id="x-animations"><summary>X Animations</summary><div class="grid posts">' +
-               ''.join(f'<article><video controls loop playsinline muted preload="metadata" src="/x/{path.name}"></video>'
-                       f'{link(path, title)}</article>' for path, title in clips) + '</div></details>')
-    groups = {
-        'Instagram Carousels': ('carousel', {'portrait', 'square'}),
-        'Instagram Animations': ('video', {'vertical', 'portrait', 'square'}),
-        'X Images': ('image', {'landscape', 'card'}),
-        'Instagram Images': ('image', {'portrait', 'square', 'vertical'}),
-    }
-    records = [(path.parent, json.loads(path.read_text()))
-               for path in sorted((OUTPUT / 'media').glob('*/*/*.json'))]
-    for title, (kind, canvases) in groups.items():
-        items = []
-        for directory, record in records:
-            if record['kind'] != kind or record['canvas'] not in canvases:
-                continue
-            files = [directory / name for name in record['files']]
-            if not files or not all(path.is_file() for path in files):
-                continue
-            first = '/' + quote(files[0].relative_to(OUTPUT).as_posix())
-            label = escape(record['format'].replace('-', ' ').title())
-            if files[0].stem.endswith('_lattice'):
-                label += ' With Grid'
-            size = f"{record['width']} × {record['height']}"
-            alt = escape(record.get('alt', ''))
-            preview = (f'<video controls playsinline muted preload="metadata" aria-label="{alt}" src="{first}"></video>'
-                       if kind == 'video' else f'<a href="{first}"><img loading="lazy" alt="{alt}" src="{first}"></a>')
-            if kind == 'carousel':
-                assets = ' · '.join(link(path, 'PDF' if path.suffix == '.pdf' else str(i))
-                                    for i, path in enumerate(files, 1))
-            else:
-                assets = link(files[0], 'Open file')
-            items.append(f'<article>{preview}<strong>{label}</strong><small>{size}</small>'
-                         f'<div>{assets}</div><p>{escape(record.get("caption", ""))}</p></article>')
-        if items:
-            yield f'<details><summary>{title}</summary><div class="grid posts">{"".join(items)}</div></details>'
+    def section(title, entries, thumbnails=False):
+        links = []
+        for path, label in entries:
+            href = '../../' + quote(path.relative_to(OUTPUT).as_posix())
+            image = f'<img src="{href}" alt="" loading="lazy">' if thumbnails else ''
+            links.append(f'<li><a href="{href}">{image}{escape(label)}</a></li>')
+        if links:
+            layout = ' class="sheets"' if thumbnails else ''
+            sections.append(f'<section><h2>{escape(title)}</h2><ul{layout}>{"".join(links)}</ul></section>')
 
-
-def index():
-    parts = ["""<!doctype html><html lang="en"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Virtua Grotesk Proofs</title>
-<style>
-@font-face { font-family: Virtua; src: url('/virtua.ttf') format('truetype'); font-weight: 100 900; }
-:root { color-scheme: dark; background: #171717; color: #f4f4f4; }
-body { max-width: 960px; margin: 48px auto; padding: 0 24px; font: 18px/1.45 Virtua, sans-serif; }
-h1 { font-size: clamp(32px, 6vw, 56px); font-weight: 400; }
-a { color: inherit; text-underline-offset: .18em; }
-nav { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 12px 32px; margin-bottom: 32px; }
-details { border-top: 1px solid #555; padding: 12px 0; }
-summary { cursor: pointer; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(180px,1fr)); gap: 16px; }
-.grid img { display: block; width: 100%; height: 116px; object-fit: contain; }
-.posts { margin: 16px 0; grid-template-columns: repeat(auto-fit,minmax(min(100%,230px),1fr)); }
-.posts img, .posts video { width: 100%; height: 180px; object-fit: contain; background: #111; }
-.posts strong, .posts small { display: block; }
-.posts small, .posts p { font-size: 15px; color: #ccc; }
-</style><main><h1>Virtua Grotesk Proofs</h1><nav aria-label="Proof PDFs">"""]
-    for name, title in PROOF_NAMES.items():
-        grid = name.replace('.pdf', '-grid.pdf')
-        parts.append(link(PROOF.with_name(name), title))
-        parts.append(link(PROOF.with_name(grid), title + ' With Grid'))
-    parts.append('</nav>')
     reports = sorted((OUTPUT / 'diff').glob('*/diffenator.html'))
-    if reports:
-        parts.append('<h2>Diffenator comparisons</h2><ul>')
-        for report in reports:
-            style = report.parent.name.removeprefix('VirtuaGrotesk-')
-            if style.startswith('VirtuaGrotesk[') and style.endswith(']'):
-                style = 'Variable font'
-            parts.append('<li>'+link(report,style)+'</li>')
-        parts.append('</ul>')
-    parts.extend(social_media_sections())
-    readme = OUTPUT.parent / 'README.md'
-    for path in README_IMAGES:
-        if path.is_file() and str(path.relative_to(OUTPUT.parent)) in readme.read_text():
-            url = '/readme/' + quote(path.name)
-            parts.append(f'<p><a href="{url}">{escape(path.stem.replace("-", " ").title())} (README)</a></p>')
-    renders = sorted((OUTPUT / 'render').glob('*.png'))
-    if renders:
-        parts.append('<details><summary>Glyph Comparisons</summary><div class="grid">')
-        parts.extend(link(path, thumb=True) for path in renders)
-        parts.append('</div></details>')
+    section('Diffenator comparisons', ((p, p.parent.name.removeprefix('VirtuaGrotesk-')) for p in reports))
+    section('Glyph comparisons', ((p, p.stem) for p in sorted((OUTPUT / 'render').glob('*.png'))), True)
     sheets = sorted(SHEETS.glob('*.png'))
-    for title,prefixes in [('Latin',('Latin-',)),('Hebrew',('Hebrew-',)),('Arabic, Persian and numerals',('Arabic-','Persian-','Urdu-','Numerals-'))]:
-        if not any(p.name.startswith(prefixes) for p in sheets):
+    for title, prefixes in [('Latin', ('Latin-',)), ('Hebrew', ('Hebrew-',)),
+                            ('Arabic, Persian and numerals', ('Arabic-', 'Persian-', 'Urdu-', 'Numerals-'))]:
+        section(f'{title} proof sheets', ((p, p.stem) for p in sheets if p.name.startswith(prefixes)), True)
+
+    readme = (OUTPUT.parent / 'README.md').read_text()
+    images = []
+    for source in sorted(README_IMAGES):
+        if str(source.relative_to(OUTPUT.parent)) not in readme:
             continue
-        parts.append(f'<details><summary>{title} proof sheets</summary><div class="grid">')
-        parts.extend(link(p,thumb=True) for p in sheets if p.name.startswith(prefixes))
-        parts.append('</div></details>')
+        path = OUTPUT / 'readme' / source.name
+        path.parent.mkdir(exist_ok=True)
+        if not path.exists() or path.read_bytes() != source.read_bytes():
+            copy2(source, path)
+        images.append((path, source.stem.replace('-', ' ').title()))
+    section('README images', images, True)
+
     if ZIP.is_file():
-        parts.append('<details><summary>Reference font PDFs</summary><ul>')
-        with ZipFile(ZIP) as z:
-            for n in sorted(z.namelist()):
-                if n.endswith('.pdf'):parts.append(f'<li><a href="/reference/{quote(n)}">{escape(n[:-4].replace("-"," "))}</a></li>')
-        parts.append('</ul></details>')
-    return ''.join(parts) + '</main></html>'
+        references = []
+        stamp = ZIP.stat().st_mtime_ns
+        with ZipFile(ZIP) as archive:
+            for member in sorted(archive.infolist(), key=lambda item: item.filename):
+                name = PurePosixPath(member.filename)
+                if name.suffix.lower() != '.pdf' or name.is_absolute() or '..' in name.parts:
+                    continue
+                path = OUTPUT / 'reference' / name
+                if not path.is_file() or path.stat().st_mtime_ns != stamp or path.stat().st_size != member.file_size:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.open(member) as src, path.open('wb') as dst:
+                        copyfileobj(src, dst)
+                    utime(path, ns=(stamp, stamp))
+                references.append((path, name.stem.replace('-', ' ')))
+        section('Reference font PDFs', references)
+
+    page = folder / 'index.html'
+    if not sections:
+        page.unlink(missing_ok=True)
+        return
+    page.write_text("""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virtua Grotesk design review</title><style>
+:root {color-scheme:dark} body {max-width:70rem;margin:auto;padding:2rem;font:1rem/1.5 system-ui}
+a {color:inherit;text-underline-offset:.2em} section {border-top:1px solid;margin:2rem 0}
+.sheets {display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:1rem;padding:0;list-style:none}
+.sheets img {width:100%;height:8rem;object-fit:contain;display:block}
+</style><main><a href="../../index.html">All proofs and media</a><h1>Virtua Grotesk design review</h1>"""
+                    + ''.join(sections) + '</main></html>', encoding='utf-8')
+
 
 class Proofs(SimpleHTTPRequestHandler):
-    def __init__(self,*args,**kwargs):
-        super().__init__(*args,directory=str(OUTPUT),**kwargs)
-    def do_GET(self):
-        path=unquote(urlsplit(self.path).path)
-        if path=='/':
-            data=index().encode();kind='text/html; charset=utf-8'
-        elif path.startswith('/readme/'):
-            image = next((p for p in README_IMAGES if path == '/readme/' + p.name), None)
-            if image is None:
-                return self.send_error(404)
-            data = image.read_bytes()
-            kind = self.guess_type(str(image))
-        elif path == '/virtua.ttf':
-            font = next((OUTPUT.parent / 'fonts' / 'variable').glob('VirtuaGrotesk*.ttf'), None)
-            if font is None:
-                return self.send_error(404)
-            data = font.read_bytes()
-            kind = 'font/ttf'
-        elif path.startswith('/reference/'):
-            with ZipFile(ZIP) as z:
-                n=path.removeprefix('/reference/')
-                if n not in z.namelist() or not n.endswith('.pdf'):return self.send_error(404)
-                data=z.read(n);kind='application/pdf'
-        else:
-            if not Path(self.translate_path(self.path)).resolve().is_relative_to(OUTPUT):return self.send_error(404)
-            return super().do_GET()
-        self.send_response(200);self.send_header('Content-Type',kind);self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(data)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(OUTPUT), **kwargs)
+
+    def translate_path(self, path):
+        if urlsplit(path).path == '/virtua.ttf':
+            font = next((OUTPUT.parent / 'fonts/variable').glob('VirtuaGrotesk*.ttf'), None)
+            if font is not None:
+                return str(font)
+        return super().translate_path(path)
+
+    def send_head(self):
+        if (urlsplit(self.path).path != '/virtua.ttf'
+                and not Path(self.translate_path(self.path)).resolve().is_relative_to(OUTPUT)):
+            return self.send_error(404)
+        return super().send_head()
+
 
 if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument('--build-proof', nargs='*', help='Build the source proof or the named pages.')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--build-proof', nargs='*', help='Build the family PDFs, optionally choosing diagnostics.')
+    mode.add_argument('--review-materials', action='store_true', help='Index existing family drawing evidence.')
+    parser.add_argument('--port', type=int, default=8770, help='Local review port (default 8770).')
     args = parser.parse_args()
     if args.build_proof is not None:
-        with patch.object(media, 'compose', partial(compose_proof, media.compose)):
-            media.main(['--proof', *args.build_proof])
-        prepare_proofs()
-        print("Review index: http://127.0.0.1:8770/")
-        raise SystemExit
-    ThreadingHTTPServer(('127.0.0.1', 8770), Proofs).serve_forever()
-
+        PROOF.parent.mkdir(parents=True, exist_ok=True)
+        with FileLock(str(PROOF.parent / '.family-proofs.lock')):
+            with patch.object(media, 'compose', partial(compose_proof, media.compose)):
+                media.main(['--proof', *args.build_proof])
+            prepare_proofs(args.build_proof)
+    elif args.review_materials:
+        review_materials()
+    else:
+        run(['make', 'index'], cwd=OUTPUT.parent, check=True)
+        with ThreadingHTTPServer(('127.0.0.1', args.port), Proofs) as server:
+            print(f'Review index: http://127.0.0.1:{server.server_port}/', flush=True)
+            server.serve_forever()

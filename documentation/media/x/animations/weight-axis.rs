@@ -2,13 +2,19 @@
 use designbot::prelude::*;
 
 fn main() {
+    let selected = std::env::args().find_map(|arg| arg.strip_prefix("variant=").map(str::to_owned));
+    let variants = ["clean", "grid", "crt"];
+    if let Some(name) = selected.as_deref() {
+        assert!(variants.contains(&name), "Unknown variant {name}. Use clean, grid, or crt.");
+    }
     let mut renderer = Renderer::new(1920, 1080);
     renderer.load_font(find_up("fonts/variable/VirtuaGrotesk[opsz,wght].ttf")).unwrap();
     let folder = find_up("output").join("x");
     std::fs::create_dir_all(&folder).unwrap();
 
     renderer.set_grain(0.0);
-    for variant in ["clean", "grid", "crt"] {
+    for variant in variants {
+        if selected.as_deref().is_some_and(|name| name != variant) { continue; }
         renderer.set_crt(variant == "crt");
         let mut page = Canvas::new(1920.0, 1080.0);
         for frame in 0..256 {

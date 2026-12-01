@@ -19,6 +19,8 @@ BASE = main
 # Targets with the BUILD prerequisite build the fonts first. Use NO_BUILD=1
 # to reuse fonts/ for those targets, for example make test NO_BUILD=1.
 BUILD = $(if $(NO_BUILD),,build)
+X_ANIMATIONS = $(wildcard documentation/media/x/animations/*.rs)
+X_SCRIPTS = $(if $(ANIMATION),$(filter documentation/media/x/animations/$(ANIMATION).rs,$(X_ANIMATIONS)),$(X_ANIMATIONS))
 
 ##@ Help
 
@@ -47,6 +49,12 @@ help: ## Print this list
 setup: ## Install the pinned Python and Rust tools of the project into .venv/
 	python3 -m venv .venv
 	$(PYTHON) -m pip install -r requirements.txt
+	# fgtools commits can share a package version. Verify the installed Git pin.
+	@pin="$$(sed -n '/^fgtools @ /p' requirements.txt)"; \
+	if ! $(PYTHON) -m pip freeze | grep -Fxq "$$pin"; then \
+		$(PYTHON) -m pip install --no-deps --force-reinstall "$$pin" && \
+		$(PYTHON) -m pip freeze | grep -Fx "$$pin"; \
+	fi
 	$(FGTOOLS) install-tools
 
 # make venv
@@ -117,12 +125,14 @@ check-changes: ## Check the source changes since main, or BASE=...: green glyphs
 render: ## Draw glyphs large for review into output/render/: make render GLYPHS="a n"
 	@test -n "$(GLYPHS)" || { echo 'Name the glyphs: make render GLYPHS="a n"' >&2; exit 2; }
 	$(FGTOOLS) render "$(GLYPHS)" --base "$(BASE)"
+	$(MAKE) index
 
 # make diff
 # Builds BASE and the working tree, and compares the fonts with diffenator3.
 # The reports are in output/diff/.
 diff: ## Build main, or BASE=..., and the working tree, and compare them with diffenator3 into output/diff/
 	$(FGTOOLS) diff --base "$(BASE)"
+	$(MAKE) index
 
 # make masters
 # Run after edits to Regular or Bold at 14 pt. This runs the shared fgtools
@@ -148,11 +158,25 @@ runebender: ## Open the designspace in Runebender
 # DesignBot renders the proof PDFs and the marketing media.
 # Video rendering also uses ffmpeg. Git ignores the generated output/ folder.
 
-# make proofs
-# Build the source PDF and plot, then render the Print Proof, Full Proof
-# and their red-grid versions into output/proof/. PAGE selects the detail formats.
-proofs: $(BUILD) ## Build Print and Full Proofs with and without the grid
-	$(PYTHON) sources/proof_review.py --build-proof $(PAGE)
+# The shared review page lists only outputs that have already been rendered.
+index: ## Refresh output/index.html from existing proofs, drawings and media
+	$(PYTHON) sources/proof_review.py --review-materials
+	$(FGTOOLS) index
+
+site: index ## Package existing review outputs in output/site/
+	$(FGTOOLS) site
+
+proofs: $(BUILD) ## Render both the standard and family proof editions
+standard-proofs: $(BUILD) ## Render only the standard Font.Garden proof editions
+family-proofs: $(BUILD) ## Render only the multilingual Virtua Grotesk proof editions
+proofs standard-proofs family-proofs:
+	$(if $(filter proofs standard-proofs,$@),$(FGTOOLS) proofs $(PAGE))
+	$(if $(filter proofs family-proofs,$@),$(PYTHON) sources/proof_review.py --build-proof $(PAGE))
+	$(MAKE) index
+
+specimen: $(BUILD) ## Render the print specimen, optionally selecting layouts with PAGE=...
+	$(FGTOOLS) media --specimen $(PAGE)
+	$(MAKE) index
 
 # make media
 # Builds, then renders the images, carousels and videos for the social
@@ -164,14 +188,22 @@ proofs: $(BUILD) ## Build Print and Full Proofs with and without the grid
 #   make media FORMAT="words glyph"         some formats; `glyph` is the technical image
 #   make x-animation                clean, red-grid and CRT landscape animations
 #   make media LATTICE=1                    also each picture with the lattice drawn on it
-x-animation: $(BUILD) ## Render clean, red-grid and CRT X animations
-	@set -e; for script in documentation/media/x/animations/*.rs; do .venv/bin/designbot "$$script"; done
+x-animation: $(BUILD) ## Render X clips, optionally selecting ANIMATION=weight-axis VARIANT=clean, grid or crt
+	@set -e; scripts='$(X_SCRIPTS)'; \
+	test -n "$$scripts" || { echo 'Unknown X animation: $(ANIMATION)' >&2; exit 2; }; \
+	mkdir -p output/x; \
+	for script in $$scripts; do \
+		name=$$(basename "$$script" .rs); \
+		.venv/bin/designbot "$$script" --output "output/x/$$name$(if $(filter-out clean,$(VARIANT)),-$(VARIANT)).mp4" $(if $(VARIANT),-- "variant=$(VARIANT)"); \
+	done
+	$(MAKE) index
 
 media: $(if $(strip $(FORMAT)$(CANVAS)),,x-animation) $(BUILD) ## Render all marketing media
 media-generic: $(BUILD) ## Render Font.Garden layouts with this font’s branding
 media-custom: $(if $(strip $(FORMAT)$(CANVAS)),,x-animation) $(BUILD) ## Render marketing layouts defined by this project
 media media-generic media-custom:
 	$(FGTOOLS) media $(if $(filter media-%,$@),--layouts $(patsubst media-%,%,$@)) $(FORMAT) $(if $(CANVAS),--canvas $(CANVAS),) $(if $(LATTICE),--lattice,)
+	$(MAKE) index
 
 ##@ Housekeeping
 
@@ -185,5 +217,5 @@ clean: ## Remove built fonts and generated review files.
 .PHONY: setup venv
 .PHONY: build test test-google-fonts test-fontgarden
 .PHONY: status queue check-design check-changes render diff masters reference-fonts runebender
-.PHONY: proofs x-animation media media-generic media-custom
+.PHONY: index site proofs standard-proofs family-proofs specimen x-animation media media-generic media-custom
 .PHONY: clean

@@ -127,8 +127,13 @@ UFO masters and the designspace in `sources/`.
 | --- | --- |
 | `make runebender` | Open the sources in Runebender. Install it with `cargo install --locked --git https://github.com/fontgarden/runebender runebender`. |
 | `.venv/bin/fgtools media --list` | List the formats, the canvases and the pages of the proof. `make proofs PAGE="spacing kerning"` and `make media FORMAT=videos` make a part only. |
-| `make proofs` | Build the Print Proof and Full Proof in `output/proof/`. |
-| `make x-animation` | Render each script in `documentation/media/x/animations/`. Use one file per animation, such as `weight-axis.rs`. Each writes `output/x/<name>.mp4`, `<name>-grid.mp4`, and `<name>-crt.mp4` for the proof index. |
+| `make index` | Refresh the shared review page at `output/index.html` from finished files. Start `.venv/bin/python sources/proof_review.py` to browse it at [localhost:8770](http://127.0.0.1:8770/). Add `--port 8771` when another family is open on 8770. |
+| `make standard-proofs` | Render Print, Full and both grid editions in `output/proof/standard/`. |
+| `make family-proofs` | Render the Virtua Grotesk editions with Latin, Arabic and Hebrew reading pages in `output/proof/`. |
+| `make proofs` | Render both proof suites. Use `NO_BUILD=1` to reuse existing compiled fonts. |
+| `make specimen PAGE=words` | Render the words layout in the print specimen. |
+| `make site` | Package the existing proofs, media and review pages in `output/site/`. |
+| `make x-animation` | Render each script in `documentation/media/x/animations/`. Use one file per animation, such as `weight-axis.rs`. Render a single clip with `make x-animation ANIMATION=weight-axis VARIANT=clean NO_BUILD=1`. The other variants are `grid` and `crt`. Browse the results in [X animations](http://127.0.0.1:8770/#x-animations). |
 | `make media-generic` | Render Font.Garden layouts with this font’s branding. |
 | `make media-custom` | Render layouts defined by this project. |
 | `make media` | Build, then render the marketing media (images, carousels and video for Instagram, LinkedIn and X) into `output/media/`. Needs DesignBot, and `ffmpeg` for video. |
