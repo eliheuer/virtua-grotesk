@@ -177,8 +177,10 @@ study-preview: ## Assemble the seven completed landscape studies
 formats: ## List layouts and canvases
 	$(FGTOOLS) media --list
 
+# Make also uses AS for the assembler. Only an explicit AS= names a family copy.
 copy-format: ## Copy or fork a shared layout for this family
-	$(FGTOOLS) media --copy "$(FORMAT)" $(if $(AS),--as "$(AS)",)
+	@test -n "$(FORMAT)" || { echo 'Name the format: make copy-format FORMAT=002' >&2; exit 2; }
+	$(FGTOOLS) media --copy "$(FORMAT)" $(if $(and $(filter command,$(origin AS)),$(strip $(AS))),--as "$(AS)",)
 
 proofs: $(BUILD) ## Render both the standard and family proof editions
 standard-proofs: $(BUILD) ## Render only the standard Font.Garden proof editions
