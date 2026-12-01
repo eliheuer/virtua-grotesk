@@ -21,7 +21,7 @@ glyphs = ["a", "G", "R", "g", "&", "?"]
 standard_dir = "proof/standard"
 
 [[review.sections]]
-title = "Virtua Grotesk family proofs"
+title = "Virtua Grotesk Family Proofs"
 description = "Reading pages for Latin, Arabic and Hebrew at each named weight."
 assets = ["proof/proof.pdf"]
 [review.sections.links]
@@ -31,8 +31,33 @@ assets = ["proof/proof.pdf"]
 "proof/full-proof-grid.pdf" = "Full Proof with red grid"
 
 [[review.sections]]
-title = "Drawing review"
+title = "Browser Proofs"
+description = "Saved font comparisons and drawing reviews."
 assets = ["diff", "render", "readme", "reference", "onboarding-review/Review-sheets"]
 [review.sections.links]
-"proof/design-review/index.html" = "Glyph comparisons and references"
+"proof/design-review/index.html" = "Diffenator3 reports, glyph comparisons and references"
 "proof/hebrew-height-comparison.png" = "Hebrew and Latin height comparison"
+
+[review.animations.virtua-001]
+title = "Virtua 001"
+inputs = ["documentation/media/x/animations/weight-axis.rs", "fonts/variable/VirtuaGrotesk[opsz,wght].ttf"]
+[review.animations.virtua-001.editions]
+"x/weight-axis.mp4" = "Clean"
+"x/weight-axis-grid.mp4" = "Grid"
+"x/weight-axis-crt.mp4" = "CRT"
+
+[review.animations.study-preview]
+title = "Studies 001–007"
+inputs = [
+  "sources/study_preview.py",
+  "fonts/ttf/VirtuaGrotesk-Regular.ttf",
+  "output/media/videos/001/virtua-grotesk_001_landscape.mp4",
+  "output/media/videos/002/virtua-grotesk_002_landscape.mp4",
+  "output/media/videos/003/virtua-grotesk_003_landscape.mp4",
+  "output/media/videos/004/virtua-grotesk_004_landscape.mp4",
+  "output/media/videos/005/virtua-grotesk_005_landscape.mp4",
+  "output/media/videos/006/virtua-grotesk_006_landscape.mp4",
+  "output/media/videos/007/virtua-grotesk_007_landscape.mp4",
+]
+[review.animations.study-preview.editions]
+"media/001-007-preview.mp4" = "Review cut"

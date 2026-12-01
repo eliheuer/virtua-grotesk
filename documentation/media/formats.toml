@@ -36,3 +36,13 @@ alt = "Pages with the capital letters, the small letters, the figures, the punct
 canvases = ["vertical", "portrait"]
 caption = "The weight axis of Virtua Grotesk, from Thin to Black."
 alt = "Words in Virtua Grotesk change from weight 100 to weight 900 and back, with a square that moves on a line to show the weight."
+
+[nameplate]
+canvases = ["square", "portrait", "vertical"]
+caption = "Virtua Grotesk in Latin, Arabic and Hebrew, set in Regular."
+alt = "Virtua Grotesk set in Latin, Arabic and Hebrew. The Arabic and Hebrew names align to the right."
+
+[construction]
+canvases = ["square", "landscape"]
+caption = "The Regular capital G from Virtua Grotesk, shown as a solid letter and with its original Bézier curves."
+alt = "Two capital Gs share a baseline. The left is solid and the right shows the same contour, nodes and handles."

@@ -2,6 +2,13 @@ name: Build and check fonts
 
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the complete site
+        type: boolean
+        default: false
+  release:
+    types: [published]
   pull_request:
   push:
     branches: [main]
@@ -26,11 +33,52 @@ jobs:
             .venv/bin/designbot
             .venv/.crates.toml
             .venv/.crates2.json
+            ~/.designbot/cache
           key: designbot-build-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
-      - name: Install the fontconfig headers that DesignBot needs to compile
-        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev pkg-config
+      - name: Install the fontconfig headers and media encoder
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev pkg-config ffmpeg
       - run: make setup
+      - run: .venv/bin/fgtools workflow-status --template . .
       - run: make test
+      - name: Build the proofs and check the combined review index
+        run: |
+          make proofs NO_BUILD=1
+          make media NO_BUILD=1 FORMAT=002 CANVAS=portrait
+          make site
+          .venv/bin/python - <<'PYTHON'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import unquote
+
+          from fgtools import media, project, review_index
+
+          class Links(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  if tag == "a":
+                      links.add(unquote(dict(attrs).get("href", "")))
+
+          layout = project.load()
+          standard_dir, _ = review_index.configuration(layout)
+          expected = [standard_dir / f"{name}{grid}.pdf"
+                      for name in ("print-proof", "full-proof") for grid in ("", "-grid")]
+          expected += [Path("proof") / f"{name}{grid}.pdf"
+                       for name in ("print-proof", "full-proof") for grid in ("", "-grid")]
+          font, _ = media.font_type(layout)
+          if any(chr(char).isalnum() for char in font.characters):
+              clip = next(Path("output/media/videos/002").glob("*_002_portrait.mp4"))
+              expected.append(clip.relative_to("output"))
+          for root in (Path("output"), Path("output/site")):
+              links = set()
+              Links().feed((root / "index.html").read_text())
+              for path in expected:
+                  assert path.as_posix() in links, f"Missing link to {path} in {root}"
+                  with (root / path).open("rb") as asset:
+                      header = asset.read(8)
+                  if path.suffix == ".pdf":
+                      assert header.startswith(b"%PDF-"), f"Invalid PDF {path}"
+                  else:
+                      assert header[4:8] == b"ftyp", f"Invalid MP4 {path}"
+          PYTHON
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -38,3 +86,47 @@ jobs:
           path: |
             fonts/
             output/qa/
+
+  publish:
+    # Render the proof suite, specimen and marketing media, and publish them on
+    # GitHub Pages. No rendered file is tracked in Git.
+    if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          # make setup installs DesignBot into .venv. The pin of fgtools in
+          # requirements.txt sets its commit, so a new pin compiles it again.
+          path: |
+            .venv/bin/designbot
+            .venv/.crates.toml
+            .venv/.crates2.json
+            ~/.designbot/cache
+          key: designbot-${{ runner.os }}-${{ hashFiles('requirements.txt') }}
+      - name: Install ffmpeg and the fontconfig headers
+        run: |
+          # DesignBot needs the fontconfig headers to compile, and it compiles each script.
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev pkg-config ffmpeg
+      - run: make setup
+      - run: make release-site
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: output/site
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

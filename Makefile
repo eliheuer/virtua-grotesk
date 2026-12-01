@@ -166,6 +166,20 @@ index: ## Refresh output/index.html from existing proofs, drawings and media
 site: index ## Package existing review outputs in output/site/
 	$(FGTOOLS) site
 
+release-site: proofs specimen media ## Render a complete release and package the shared index
+	$(MAKE) study-preview
+	$(MAKE) site
+
+study-preview: ## Assemble the seven completed landscape studies
+	$(PYTHON) sources/study_preview.py
+	$(FGTOOLS) index --record-animation media/001-007-preview.mp4
+
+formats: ## List layouts and canvases
+	$(FGTOOLS) media --list
+
+copy-format: ## Copy or fork a shared layout for this family
+	$(FGTOOLS) media --copy "$(FORMAT)" $(if $(AS),--as "$(AS)",)
+
 proofs: $(BUILD) ## Render both the standard and family proof editions
 standard-proofs: $(BUILD) ## Render only the standard Font.Garden proof editions
 family-proofs: $(BUILD) ## Render only the multilingual Virtua Grotesk proof editions
@@ -196,7 +210,7 @@ x-animation: $(BUILD) ## Render X clips, optionally selecting ANIMATION=weight-a
 		name=$$(basename "$$script" .rs); \
 		.venv/bin/designbot "$$script" --output "output/x/$$name$(if $(filter-out clean,$(VARIANT)),-$(VARIANT)).mp4" $(if $(VARIANT),-- "variant=$(VARIANT)"); \
 	done
-	$(MAKE) index
+	$(FGTOOLS) index $(if $(filter %/weight-axis.rs,$(X_SCRIPTS)),$(foreach variant,$(if $(VARIANT),$(VARIANT),clean grid crt),--record-animation x/weight-axis$(if $(filter-out clean,$(variant)),-$(variant)).mp4))
 
 media: $(if $(strip $(FORMAT)$(CANVAS)),,x-animation) $(BUILD) ## Render all marketing media
 media-generic: $(BUILD) ## Render Font.Garden layouts with this font’s branding
@@ -217,5 +231,5 @@ clean: ## Remove built fonts and generated review files.
 .PHONY: setup venv
 .PHONY: build test test-google-fonts test-fontgarden
 .PHONY: status queue check-design check-changes render diff masters reference-fonts runebender
-.PHONY: index site proofs standard-proofs family-proofs specimen x-animation media media-generic media-custom
+.PHONY: release-site study-preview formats copy-format index site proofs standard-proofs family-proofs specimen x-animation media media-generic media-custom
 .PHONY: clean
