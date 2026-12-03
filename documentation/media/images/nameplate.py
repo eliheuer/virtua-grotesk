@@ -1,3 +1,5 @@
+# Setup: see documentation/media/README.md (Python, DesignBot and FFmpeg).
+# From the repo root: python documentation/media/render.py images/nameplate square
 """Virtua Grotesk’s family name in the three scripts used in its X specimen."""
 
 NAMES = (

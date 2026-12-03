@@ -1,48 +1,85 @@
-# The formats of Virtua Grotesk: the caption and the alternative text of each.
-# The layouts come from fgtools. Run `fgtools media --list` to list the formats and canvases.
-
-[words]
+["words"]
+canvases = ["portrait", "square", "landscape", "vertical"]
 caption = "Virtua Grotesk from Thin to Black. Each word fills the measure at one size."
 alt = "Large words set in Virtua Grotesk, one for each weight from 100 to 900, each as wide as the column."
 
-[weights]
+["weights"]
+canvases = ["portrait", "square"]
 caption = "The weight axis of Virtua Grotesk, from 100 to 900."
 alt = "The same words in seven weights of Virtua Grotesk, from 100 at the top to 900 at the bottom."
 
-[text]
+["text"]
+canvases = ["portrait", "square"]
 caption = "Virtua Grotesk at text sizes."
 alt = "A heading in Virtua Grotesk Bold at 64 pixels, and a paragraph about the typeface in Regular at 32 pixels."
 
-[scripts]
+["scripts"]
+canvases = ["portrait", "square"]
 caption = "Virtua Grotesk supports Latin, Arabic and Hebrew."
 alt = "One word in each script of Virtua Grotesk: Latin, Arabic and Hebrew, each as wide as the column."
 
-[release]
+["release"]
+canvases = ["portrait", "square", "landscape", "vertical"]
 caption = "Virtua Grotesk is free and open source under the SIL Open Font License."
 alt = "The name Virtua Grotesk in the Bold weight, with a table: weights, glyphs, characters, scripts and license."
 
-[link-card]
+["link-card"]
+canvases = ["card"]
 alt = "The name Virtua Grotesk set in the typeface, with the line: a grid-based neo-grotesk for Latin, Arabic and Hebrew."
 
-[glyph]
+["glyph"]
+canvases = ["portrait", "square"]
 caption = "Glyphs of Virtua Grotesk on the 64-unit grid of the design, with the points of the drawing."
 alt = "One large glyph on each page, on a square grid, with its points, its handles, and lines for the cap height, the x-height, the baseline and the descender."
 
-[characters]
+["characters"]
+canvases = ["portrait"]
 caption = "The characters of Virtua Grotesk."
 alt = "Pages with the capital letters, the small letters, the figures, the punctuation, the Arabic letters and the Hebrew letters of Virtua Grotesk."
 
-[weight-axis]
-canvases = ["vertical", "portrait"]
+["weight-axis"]
+canvases = ["vertical", "portrait", "landscape"]
 caption = "The weight axis of Virtua Grotesk, from Thin to Black."
 alt = "Words in Virtua Grotesk change from weight 100 to weight 900 and back, with a square that moves on a line to show the weight."
 
-[nameplate]
+["type-reel"]
+canvases = ["landscape", "portrait", "vertical"]
+alt = "A type specimen moving through large glyphs, a character grid, word samples and the family name."
+
+["001"]
+canvases = ["landscape", "portrait", "vertical"]
+alt = "A capital G moves from Thin to Black and back. A yellow pointer tracks the weight on a scale."
+
+["002"]
+canvases = ["landscape", "portrait", "vertical"]
+alt = "Three bands carry words across the page in the scripts of the typeface."
+
+["003"]
+canvases = ["landscape", "portrait", "vertical"]
+alt = "Horizontal strips slide into register to assemble pairs of letterforms."
+
+["004"]
+canvases = ["landscape", "portrait", "vertical"]
+alt = "A large figure rolls into place beside a register of numerals."
+
+["005"]
+canvases = ["landscape", "portrait", "vertical"]
+alt = "Layers of the same letterform fan out beneath a single solid impression."
+
+["006"]
+canvases = ["landscape", "portrait", "vertical"]
+alt = "A moving nib follows the actual glyph contours before the letter fills with ink."
+
+["007"]
+canvases = ["landscape", "portrait", "vertical"]
+alt = "A type wheel rotates past a fixed needle. Each stop enlarges the selected glyph."
+
+["nameplate"]
 canvases = ["square", "portrait", "vertical"]
 caption = "Virtua Grotesk in Latin, Arabic and Hebrew, set in Regular."
 alt = "Virtua Grotesk set in Latin, Arabic and Hebrew. The Arabic and Hebrew names align to the right."
 
-[construction]
+["construction"]
 canvases = ["square", "landscape"]
 caption = "The Regular capital G from Virtua Grotesk, shown as a solid letter and with its original Bézier curves."
 alt = "Two capital Gs share a baseline. The left is solid and the right shows the same contour, nodes and handles."

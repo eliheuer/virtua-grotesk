@@ -1,5 +1,5 @@
 # The brand of Virtua Grotesk in its marketing media: the colors and the texts.
-# `make media` renders the formats into output/media/.
+# `make media` renders each edition beside its local source.
 
 [colors]
 ground = "#202020"
@@ -7,6 +7,7 @@ ink = "#e0e0e0"
 accent = "#e8c547"
 
 [text]
+description = "Virtua Grotesk is a grid-based variable typeface for Latin, Arabic and Hebrew."
 tagline = "A grid-based neo-grotesk for Latin, Arabic and Hebrew"
 designer = "Eli Heuer"
 url = "elih.net"
@@ -40,7 +41,7 @@ assets = ["diff", "render", "readme", "reference", "onboarding-review/Review-she
 
 [review.animations.virtua-001]
 title = "Virtua 001"
-inputs = ["documentation/media/x/animations/weight-axis.rs", "fonts/variable/VirtuaGrotesk[opsz,wght].ttf"]
+inputs = ["documentation/media/x/animations/weight-axis.rs", "documentation/media/VirtuaGrotesk.ttf"]
 [review.animations.virtua-001.editions]
 "x/weight-axis.mp4" = "Clean"
 "x/weight-axis-grid.mp4" = "Grid"
@@ -49,15 +50,15 @@ inputs = ["documentation/media/x/animations/weight-axis.rs", "fonts/variable/Vir
 [review.animations.study-preview]
 title = "Studies 001–007"
 inputs = [
-  "sources/study_preview.py",
-  "fonts/ttf/VirtuaGrotesk-Regular.ttf",
-  "output/media/videos/001/virtua-grotesk_001_landscape.mp4",
-  "output/media/videos/002/virtua-grotesk_002_landscape.mp4",
-  "output/media/videos/003/virtua-grotesk_003_landscape.mp4",
-  "output/media/videos/004/virtua-grotesk_004_landscape.mp4",
-  "output/media/videos/005/virtua-grotesk_005_landscape.mp4",
-  "output/media/videos/006/virtua-grotesk_006_landscape.mp4",
-  "output/media/videos/007/virtua-grotesk_007_landscape.mp4",
+  "documentation/media/x/study_preview.py",
+  "documentation/media/VirtuaGrotesk.ttf",
+  "documentation/media/videos/001_landscape.mp4",
+  "documentation/media/videos/002_landscape.mp4",
+  "documentation/media/videos/003_landscape.mp4",
+  "documentation/media/videos/004_landscape.mp4",
+  "documentation/media/videos/005_landscape.mp4",
+  "documentation/media/videos/006_landscape.mp4",
+  "documentation/media/videos/007_landscape.mp4",
 ]
 [review.animations.study-preview.editions]
 "media/001-007-preview.mp4" = "Review cut"

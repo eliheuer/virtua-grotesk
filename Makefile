@@ -79,7 +79,7 @@ build: ## Build the variable font and the static fonts into fonts/ with fontc
 # CONTEXT.md. Some Google Fonts checks need the internet.
 # The reports are in output/qa/.
 test: $(BUILD) ## Build, then run every check, except the known faults in CONTEXT.md
-	$(FGTOOLS) check-repository
+	$(PYTHON) sources/check_repository.py
 	$(FGTOOLS) qa
 
 # make test-google-fonts
@@ -160,27 +160,24 @@ runebender: ## Open the designspace in Runebender
 
 # The shared review page lists only outputs that have already been rendered.
 index: ## Refresh output/index.html from existing proofs, drawings and media
+	$(PYTHON) sources/specimen_previews.py
 	$(PYTHON) sources/proof_review.py --review-materials
 	$(FGTOOLS) index
 
 site: index ## Package existing review outputs in output/site/
 	$(FGTOOLS) site
 
-release-site: proofs specimen media ## Render a complete release and package the shared index
+release-site: proofs specimen media x-animation ## Render a complete release and package the shared index
 	$(MAKE) study-preview
 	$(MAKE) site
 
 study-preview: ## Assemble the seven completed landscape studies
-	$(PYTHON) sources/study_preview.py
+	$(PYTHON) documentation/media/x/study_preview.py
+	$(PYTHON) sources/specimen_previews.py
 	$(FGTOOLS) index --record-animation media/001-007-preview.mp4
 
 formats: ## List layouts and canvases
-	$(FGTOOLS) media --list
-
-# Make also uses AS for the assembler. Only an explicit AS= names a family copy.
-copy-format: ## Copy or fork a shared layout for this family
-	@test -n "$(FORMAT)" || { echo 'Name the format: make copy-format FORMAT=002' >&2; exit 2; }
-	$(FGTOOLS) media --copy "$(FORMAT)" $(if $(and $(filter command,$(origin AS)),$(strip $(AS))),--as "$(AS)",)
+	@ls documentation/media/images/*.py documentation/media/carousels/*.py documentation/media/videos/*.py
 
 proofs: $(BUILD) ## Render both the standard and family proof editions
 standard-proofs: $(BUILD) ## Render only the standard Font.Garden proof editions
@@ -194,17 +191,7 @@ specimen: $(BUILD) ## Render the print specimen, optionally selecting layouts wi
 	$(FGTOOLS) media --specimen $(PAGE)
 	$(MAKE) index
 
-# make media
-# Builds, then renders the images, carousels and videos for the social
-# platforms into output/media/. The review page is output/media/index.html.
-# The brand of this font is documentation/media/brand.toml.
-# List formats and canvases with `.venv/bin/fgtools media --list`.
-# Render a subset:
-#   make media FORMAT=videos                one kind: images, carousels or videos
-#   make media FORMAT="words glyph"         some formats; `glyph` is the technical image
-#   make x-animation                clean, red-grid and CRT landscape animations
-#   make media LATTICE=1                    also each picture with the lattice drawn on it
-x-animation: $(BUILD) ## Render X clips, optionally selecting ANIMATION=weight-axis VARIANT=clean, grid or crt
+x-animation: ## Render X clips, optionally selecting ANIMATION=weight-axis VARIANT=clean, grid or crt
 	@set -e; scripts='$(X_SCRIPTS)'; \
 	test -n "$$scripts" || { echo 'Unknown X animation: $(ANIMATION)' >&2; exit 2; }; \
 	mkdir -p output/x; \
@@ -212,13 +199,11 @@ x-animation: $(BUILD) ## Render X clips, optionally selecting ANIMATION=weight-a
 		name=$$(basename "$$script" .rs); \
 		.venv/bin/designbot "$$script" --output "output/x/$$name$(if $(filter-out clean,$(VARIANT)),-$(VARIANT)).mp4" $(if $(VARIANT),-- "variant=$(VARIANT)"); \
 	done
+	$(PYTHON) sources/specimen_previews.py
 	$(FGTOOLS) index $(if $(filter %/weight-axis.rs,$(X_SCRIPTS)),$(foreach variant,$(if $(VARIANT),$(VARIANT),clean grid crt),--record-animation x/weight-axis$(if $(filter-out clean,$(variant)),-$(variant)).mp4))
 
-media: $(if $(strip $(FORMAT)$(CANVAS)),,x-animation) $(BUILD) ## Render all marketing media
-media-generic: $(BUILD) ## Render Font.Garden layouts with this font’s branding
-media-custom: $(if $(strip $(FORMAT)$(CANVAS)),,x-animation) $(BUILD) ## Render marketing layouts defined by this project
-media media-generic media-custom:
-	$(FGTOOLS) media $(if $(filter media-%,$@),--layouts $(patsubst media-%,%,$@)) $(FORMAT) $(if $(CANVAS),--canvas $(CANVAS),) $(if $(LATTICE),--lattice,)
+media: ## Render local specimen sources, optionally selecting FORMAT and CANVAS
+	PATH="$(CURDIR)/.venv/bin:$$PATH" $(PYTHON) documentation/media/render.py $(FORMAT) $(if $(CANVAS),--canvas $(CANVAS),)
 	$(MAKE) index
 
 ##@ Housekeeping
@@ -233,5 +218,5 @@ clean: ## Remove built fonts and generated review files.
 .PHONY: setup venv
 .PHONY: build test test-google-fonts test-fontgarden
 .PHONY: status queue check-design check-changes render diff masters reference-fonts runebender
-.PHONY: release-site study-preview formats copy-format index site proofs standard-proofs family-proofs specimen x-animation media media-generic media-custom
+.PHONY: release-site study-preview formats index site proofs standard-proofs family-proofs specimen x-animation media
 .PHONY: clean

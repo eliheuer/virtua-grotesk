@@ -50,7 +50,7 @@ Every agent tool reads this file. Keep it under 70 lines.
 
 - The repository holds the sources, this file, `CONTEXT.md`, `WORKLOG.md`, `README.md`, `Makefile` and `documentation/`.
 - Use Git history for completed work. Keep durable instructions in their owning files.
-- Generated output goes to `output/`. Temporary files go to `~/Temp/`. A tracked file has at most 500 KB.
+- Generated output goes to `output/`. Temporary files go to `~/Temp/`. Finished specimen assets are tracked beside their sources in documentation/media/. Other tracked files have at most 500 KB.
 - A file names only a command that can be installed. It never names a path on one machine.
 - When a command, a `make` target or a workflow changes, update the guide at https://font.garden/docs in the same session.
 

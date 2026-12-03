@@ -1,3 +1,4 @@
+//! Setup: documentation/media/README.md. Run: designbot documentation/media/x/animations/weight-axis.rs
 //! Run from the repository root with make x-animation.
 use designbot::prelude::*;
 
@@ -8,8 +9,8 @@ fn main() {
         assert!(variants.contains(&name), "Unknown variant {name}. Use clean, grid, or crt.");
     }
     let mut renderer = Renderer::new(1920, 1080);
-    renderer.load_font(find_up("fonts/variable/VirtuaGrotesk[opsz,wght].ttf")).unwrap();
-    let folder = find_up("output").join("x");
+    renderer.load_font(find_up("documentation/media/VirtuaGrotesk.ttf")).unwrap();
+    let folder = find_up("documentation/media/x/animations");
     std::fs::create_dir_all(&folder).unwrap();
 
     renderer.set_grain(0.0);

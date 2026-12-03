@@ -1,6 +1,8 @@
+# Setup: see documentation/media/README.md (Python, DesignBot and FFmpeg).
+# From the repo root: python documentation/media/render.py images/construction square
 """Compare the silhouette and original cubic drawing of the Regular capital G."""
 from fontTools.pens.pointPen import PointToSegmentPen
-from fgtools.media_layout import OutlinePen
+from layout import OutlinePen
 
 
 def draw(sheet, job):

@@ -32,3 +32,11 @@ __pycache__/
 
 # Generated glyph grading report
 /STATUS.md
+
+# Finished specimen editions live beside their editable sources.
+!documentation/media/**/*.png
+!documentation/media/**/*.mp4
+
+.venv-specimens/
+
+.render-*/

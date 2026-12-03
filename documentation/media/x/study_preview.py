@@ -1,20 +1,20 @@
+# Run: python documentation/media/x/study_preview.py (FFmpeg with drawtext).
 """Assemble the seven finished landscape studies into the short review cut."""
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
-import tomllib
+
 
 
 def main():
-    config = tomllib.loads(Path('documentation/media/brand.toml').read_text())
-    film = config['review']['animations']['study-preview']
-    clips = [Path(name) for name in film['inputs'] if name.endswith('.mp4')]
+    media = Path(__file__).resolve().parents[1]
+    clips = [media/'videos'/f'{i:03d}_landscape.mp4' for i in range(1, 8)]
     edits = [(0, 3.8), (0, 3.8), (.55, 2.25), (.15, 2.85), (.15, 2.9), (.75, 3.25), (.15, 3.5)]
-    output = Path('output') / next(iter(film['editions']))
+    output = media/'x/001-007-preview.mp4'
     missing = [str(path) for path in clips if not path.is_file()]
     if missing:
         raise SystemExit('Render the missing landscape studies first:\n' + '\n'.join(missing))
-    label_font = next(Path(name) for name in film['inputs'] if name.endswith('.ttf'))
+    label_font = media/'VirtuaGrotesk.ttf'
     if not label_font.is_file():
         raise SystemExit(f'Render {label_font} first for the study numbers.')
     encode = ['ffmpeg', '-nostdin', '-loglevel', 'error', '-y']

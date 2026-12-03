@@ -126,21 +126,18 @@ UFO masters and the designspace in `sources/`.
 | Command | Use |
 | --- | --- |
 | `make runebender` | Open the sources in Runebender. Install it with `cargo install --locked --git https://github.com/fontgarden/runebender runebender`. |
-| `make formats` | List the shared and family layouts, canvases and proof pages. |
-| `make media FORMAT=002 CANVAS=portrait NO_BUILD=1` | Rebuild portrait study 002 from the existing compiled font and refresh the index. |
-| `make copy-format FORMAT=002 AS=virtua-002` | Start a separate Virtua study from shared 002. Omit `AS` to override the shared layout in this project. |
+| `make formats` | List the editable Virtua specimen sources. |
+| `make media FORMAT=002 CANVAS=portrait NO_BUILD=1` | Rebuild portrait 002 beside its source using the specimen font snapshot and refresh the index. See the [standalone instructions](documentation/media/README.md). |
 | `make index` | Refresh the shared review page at `output/index.html` from finished files. Start `.venv/bin/python sources/proof_review.py` to browse it at [localhost:8770](http://127.0.0.1:8770/). Add `--port 8771` when another family is open on 8770. |
 | `make standard-proofs` | Render Print, Full and both grid editions in `output/proof/standard/`. |
 | `make family-proofs` | Render the Virtua Grotesk editions with Latin, Arabic and Hebrew reading pages in `output/proof/`. |
 | `make proofs` | Render both proof suites. Use `NO_BUILD=1` to reuse existing compiled fonts. |
 | `make specimen PAGE=words` | Render the words layout in the print specimen. |
 | `make site` | Package the existing proofs, media and review pages in `output/site/`. |
-| `make release-site` | Render both proof suites, specimen, shared and family media, and package the full review site. |
+| `make release-site` | Render both proof suites, specimen and Virtua media, and package the full review site. |
 | `make study-preview` | Recut the seven existing landscape studies. |
 | `make x-animation` | Render each script in `documentation/media/x/animations/`. Use one file per animation, such as `weight-axis.rs`. Render a single clip with `make x-animation ANIMATION=weight-axis VARIANT=clean NO_BUILD=1`. The other variants are `grid` and `crt`. Browse the results in [X animations](http://127.0.0.1:8770/#x-animations). |
-| `make media-generic` | Render Font.Garden layouts with this font’s branding. |
-| `make media-custom` | Render layouts defined by this project. |
-| `make media` | Build, then render the marketing media (images, carousels and video for Instagram, LinkedIn and X) into `output/media/`. Needs DesignBot, and `ffmpeg` for video. |
+| `make media` | Render the local images, carousels and videos beside their sources in `documentation/media/`. Needs DesignBot, and `ffmpeg` for video. |
 | `make render GLYPHS="a n"` | Draw glyphs large for review, with the change since `main`. |
 | `make test` | Build, then check the repository and check the fonts with Fontspector. |
 | `make help` | All commands. |
