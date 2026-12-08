@@ -40,3 +40,8 @@ __pycache__/
 .venv-specimens/
 
 .render-*/
+
+/documentation/media/target/
+
+# Rendered still specimens
+/documentation/media/images/*.png

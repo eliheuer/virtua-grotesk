@@ -1,0 +1,16 @@
+[package]
+name = "virtua-specimens"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "specimens"
+path = "specimens.rs"
+
+[dependencies]
+designbot = { git = "https://github.com/eliheuer/designbot", rev = "74447714fdf6f58ae7fc6b7a68ac1f9bbfc65c0f" }
+harfrust = "0.16.1"
+ttf-parser = "0.25"
+toml = "0.8"
+tempfile = "3"

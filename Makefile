@@ -162,10 +162,10 @@ runebender: ## Open the designspace in Runebender
 index: ## Refresh output/index.html from existing proofs, drawings and media
 	$(PYTHON) sources/specimen_previews.py
 	$(PYTHON) sources/proof_review.py --review-materials
-	$(FGTOOLS) index
+	$(PYTHON) sources/specimen_previews.py index
 
 site: index ## Package existing review outputs in output/site/
-	$(FGTOOLS) site
+	$(PYTHON) sources/specimen_previews.py site
 
 release-site: proofs specimen media x-animation ## Render a complete release and package the shared index
 	$(MAKE) study-preview
@@ -174,10 +174,10 @@ release-site: proofs specimen media x-animation ## Render a complete release and
 study-preview: ## Assemble the seven completed landscape studies
 	$(PYTHON) documentation/media/x/study_preview.py
 	$(PYTHON) sources/specimen_previews.py
-	$(FGTOOLS) index --record-animation media/001-007-preview.mp4
+	$(PYTHON) sources/specimen_previews.py index --record-animation media/001-007-preview.mp4
 
 formats: ## List layouts and canvases
-	@ls documentation/media/images/*.py documentation/media/carousels/*.py documentation/media/videos/*.py
+	@ls documentation/media/images/*.rs documentation/media/carousels/*.rs documentation/media/videos/*.rs
 
 proofs: $(BUILD) ## Render both the standard and family proof editions
 standard-proofs: $(BUILD) ## Render only the standard Font.Garden proof editions
@@ -200,10 +200,10 @@ x-animation: ## Render X clips, optionally selecting ANIMATION=weight-axis VARIA
 		.venv/bin/designbot "$$script" --output "output/x/$$name$(if $(filter-out clean,$(VARIANT)),-$(VARIANT)).mp4" $(if $(VARIANT),-- "variant=$(VARIANT)"); \
 	done
 	$(PYTHON) sources/specimen_previews.py
-	$(FGTOOLS) index $(if $(filter %/weight-axis.rs,$(X_SCRIPTS)),$(foreach variant,$(if $(VARIANT),$(VARIANT),clean grid crt),--record-animation x/weight-axis$(if $(filter-out clean,$(variant)),-$(variant)).mp4))
+	$(PYTHON) sources/specimen_previews.py index $(if $(filter %/weight-axis.rs,$(X_SCRIPTS)),$(foreach variant,$(if $(VARIANT),$(VARIANT),clean grid crt),--record-animation x/weight-axis$(if $(filter-out clean,$(variant)),-$(variant)).mp4))
 
 media: ## Render local specimen sources, optionally selecting FORMAT and CANVAS
-	PATH="$(CURDIR)/.venv/bin:$$PATH" $(PYTHON) documentation/media/render.py $(FORMAT) $(if $(CANVAS),--canvas $(CANVAS),)
+	cargo run --release --locked --manifest-path documentation/media/Cargo.toml -- $(FORMAT) $(if $(CANVAS),--canvas $(CANVAS),)
 	$(MAKE) index
 
 ##@ Housekeeping

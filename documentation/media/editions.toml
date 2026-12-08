@@ -1,32 +1,3 @@
-["words"]
-canvases = ["portrait", "square", "landscape", "vertical"]
-caption = "Virtua Grotesk from Thin to Black. Each word fills the measure at one size."
-alt = "Large words set in Virtua Grotesk, one for each weight from 100 to 900, each as wide as the column."
-
-["weights"]
-canvases = ["portrait", "square"]
-caption = "The weight axis of Virtua Grotesk, from 100 to 900."
-alt = "The same words in seven weights of Virtua Grotesk, from 100 at the top to 900 at the bottom."
-
-["text"]
-canvases = ["portrait", "square"]
-caption = "Virtua Grotesk at text sizes."
-alt = "A heading in Virtua Grotesk Bold at 64 pixels, and a paragraph about the typeface in Regular at 32 pixels."
-
-["scripts"]
-canvases = ["portrait", "square"]
-caption = "Virtua Grotesk supports Latin, Arabic and Hebrew."
-alt = "One word in each script of Virtua Grotesk: Latin, Arabic and Hebrew, each as wide as the column."
-
-["release"]
-canvases = ["portrait", "square", "landscape", "vertical"]
-caption = "Virtua Grotesk is free and open source under the SIL Open Font License."
-alt = "The name Virtua Grotesk in the Bold weight, with a table: weights, glyphs, characters, scripts and license."
-
-["link-card"]
-canvases = ["card"]
-alt = "The name Virtua Grotesk set in the typeface, with the line: a grid-based neo-grotesk for Latin, Arabic and Hebrew."
-
 ["glyph"]
 canvases = ["portrait", "square"]
 caption = "Glyphs of Virtua Grotesk on the 64-unit grid of the design, with the points of the drawing."
@@ -73,13 +44,3 @@ alt = "A moving nib follows the actual glyph contours before the letter fills wi
 ["007"]
 canvases = ["landscape", "portrait", "vertical"]
 alt = "A type wheel rotates past a fixed needle. Each stop enlarges the selected glyph."
-
-["nameplate"]
-canvases = ["square", "portrait", "vertical"]
-caption = "Virtua Grotesk in Latin, Arabic and Hebrew, set in Regular."
-alt = "Virtua Grotesk set in Latin, Arabic and Hebrew. The Arabic and Hebrew names align to the right."
-
-["construction"]
-canvases = ["square", "landscape"]
-caption = "The Regular capital G from Virtua Grotesk, shown as a solid letter and with its original Bézier curves."
-alt = "Two capital Gs share a baseline. The left is solid and the right shows the same contour, nodes and handles."
