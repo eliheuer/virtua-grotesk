@@ -1,0 +1,62 @@
+# Regular (14 pt) Latin Eval Manifest (Draft for Eli to review and prune)
+#
+# Core reference glyphs chosen by Eli (all green in Regular):
+#   H O n o e R G a c f r s t D E B V
+#
+# Calibrated Regular Latin thickness-heatmap baseline from these 17 core glyphs:
+#   reference = 96.0, median = 96.0 (range 90.1 to 103.4), p10 = 88.0, p90 = 115.2, max hot = 21.6%
+
+[meta]
+master = "Regular"
+script = "Latin"
+thickness_reference = 96.0
+core_references = [
+    "H", "O", "n", "o", "e", "R", "G", "a",
+    "c", "f", "r", "s", "t", "D", "E", "B", "V",
+]
+
+# Suite 1: Construction & Relative Derivation
+# Target glyph is hidden in the eval copy. Neon derives it using Runebender MCP
+# and Eli's 17 core reference glyphs (and the named donors).
+[relatives]
+cases = [
+    { glyph = "h", from = ["n", "H"], note = "Arch and stem from n, ascender height from H" },
+    { glyph = "m", from = ["n"], note = "Double arch and stem rhythm from n" },
+    { glyph = "u", from = ["n"], note = "Inverted arch and join construction from n" },
+    { glyph = "d", from = ["o", "n", "H"], note = "Round bowl from o (95% counter) + ascender stem" },
+    { glyph = "b", from = ["o", "n", "H"], note = "Mirrored d bowl + stem construction" },
+    { glyph = "p", from = ["o", "n"], note = "Descender stem + bowl from o" },
+    { glyph = "q", from = ["o", "n"], note = "Mirrored p bowl + descender stem" },
+    { glyph = "P", from = ["R", "B"], note = "Upper bowl and stem from R and B" },
+    { glyph = "F", from = ["E"], note = "Stem and top/middle bars from E" },
+    { glyph = "C", from = ["O", "G"], note = "Open round from O and G terminals" },
+    { glyph = "S", from = ["s", "B", "O"], note = "Cap spine and terminals matching s and O weight" },
+    { glyph = "A", from = ["V", "H"], note = "Cut-diagonal apex matching V, crossbar matching H" },
+]
+
+# Suite 2: Real-World Outline Repair (Git History Replay)
+# Target glyph starts from the real pre-fix commit (<commit>^) in Git history,
+# and is scored against Eli's current approved green Regular drawing.
+[git_repair]
+cases = [
+    { glyph = "d", before_commit = "dec6b4b3e^", note = "Recenter lumpy bowl counter and smooth curve joins" },
+    { glyph = "b", before_commit = "dec6b4b3e^", note = "Recenter lumpy bowl counter and smooth curve joins" },
+    { glyph = "M", before_commit = "cbb174ea3^", note = "Bring cap weight and diagonal cuts into Regular optical band" },
+    { glyph = "W", before_commit = "9a2e884d0^", note = "Preserve side cuts and 8-unit grid alignment on diagonals" },
+    { glyph = "X", before_commit = "9a2e884d0^", note = "Preserve diagonal flats and 8-unit intersections" },
+    { glyph = "v", before_commit = "9a2e884d0^", note = "Clean 16-unit diagonal flat and grid snap" },
+    { glyph = "w", before_commit = "9a2e884d0^", note = "Clean diagonal flats and balanced inner counters" },
+    { glyph = "a", before_commit = "9a8f40bf5^", note = "Restore horizontal waist shelves and flat baseline foot" },
+]
+
+# Suite 3: Regular Latin Spacing
+# Control strings and real words verified via `runebender spacing-scan` and proofs.
+[spacing]
+control_strings = [
+    "HHOHH", "OOHOO", "nnono", "HHnHH", "OOoOO",
+    "HHxHH", "nnxnn", "oxo", "HHIHH",
+]
+words = [
+    "Hamburg", "minimum", "rhythm", "ahead", "which",
+    "grotesk", "virtua", "fonts", "vector", "balance",
+]

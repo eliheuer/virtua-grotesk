@@ -16,9 +16,10 @@ def paired_asset(name):
         return (root/path.with_name(path.stem.split('-grid')[0].split('-crt')[0]+'.rs')).is_file()
     return name == 'documentation/media/x/001-007-preview.mp4'
 
+checks.OPTIONAL.extend(['EVALS.md', '.agents/skills/*/SKILL.md'])
 checks.OPTIONAL.extend('documentation/media/'+name for name in (
     'README.md','editions.toml','Cargo.toml','Cargo.lock','specimens.rs','sheet.rs','stills.rs','VirtuaGrotesk.ttf','LICENSE','words.toml',
-    'images/*.rs','videos/*.rs','carousels/*.rs','canvases.toml','proof_fonts/*','x/study_preview.py'))
+    'assets/*','images/*.rs','videos/*.rs','carousels/*.rs','canvases.toml','proof_fonts/*','x/study_preview.py'))
 problems = checks.layout_problems(root,[f for f in files if not paired_asset(f)])
 problems += checks.reference_problems(root, files) + checks.contents_problems(root, files)
 for problem in problems:

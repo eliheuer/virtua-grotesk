@@ -88,8 +88,13 @@ systems turn the drawing conventions into data, without extra labels.
   The weight between them has a 144-unit stem, also on the grid.
 
 For this reason AI agents draft glyphs from the approved drawings, and a
-small language model, Virtua-12M, is trained on the sources. A draft is not
-a finished glyph. Eli Heuer draws, corrects and approves every glyph.
+small language model, Virtua-12M, is trained on the sources. New organic
+glyphs can also be bootstrapped from calibrated 3-glyph raster strips
+traced with `runebender trace` (`img2bez`), refitted onto the dyadic grid,
+and verified with Runebender's thickness heatmap (`sources/eval_harness.py`)
+and an independent second-agent critique. See [EVALS.md](EVALS.md) for the
+evaluation harness and checklist. A draft is not a finished glyph. Eli Heuer
+draws, corrects and approves every glyph.
 
 ### Scripts and weights
 
@@ -139,12 +144,15 @@ UFO masters and the designspace in `sources/`.
 | `make x-animation` | Render each script in `documentation/media/x/animations/`. Use one file per animation, such as `weight-axis.rs`. Render a single clip with `make x-animation ANIMATION=weight-axis VARIANT=clean NO_BUILD=1`. The other variants are `grid` and `crt`. Browse the results in [X animations](http://127.0.0.1:8770/#x-animations). |
 | `make media` | Render the local images, carousels and videos beside their sources in `documentation/media/`. Needs DesignBot, and `ffmpeg` for video. |
 | `make render GLYPHS="a n"` | Draw glyphs large for review, with the change since `main`. |
+| `.venv/bin/python sources/eval_harness.py verify <glyphs> --sheet-out output/evals/sheet.png` | Run Tier 0 gates and Runebender thickness-heatmap verification on glyphs and render a review sheet. |
 | `make test` | Build, then check the repository and check the fonts with Fontspector. |
 | `make help` | All commands. |
 
 The design rules, with the values that the tools check, are also in
 `CONTEXT.md`. The rules for work on the sources are in
-[AGENTS.md](AGENTS.md).
+[AGENTS.md](AGENTS.md), the evaluation harness plan is in
+[EVALS.md](EVALS.md), and the new-glyph agent skill is in
+[.agents/skills/virtua-draft-glyph/SKILL.md](.agents/skills/virtua-draft-glyph/SKILL.md).
 
 ## Mark colors
 

@@ -6,7 +6,7 @@ Each design has a Rust source beside its finished editions. Edit [videos/002.rs]
 
 Install the DesignBot CLI using the command under Additional Films below.
 From `documentation/media/images`, run `designbot image-001.rs` to write
-[image-001.png](images/image-001.png) beside its [source](images/image-001.rs).
+`image-001.png` beside its [source](images/image-001.rs).
 
 Commit the Rust sources. The generated PNGs in this directory are Git-ignored.
 To add a grid preview to the index, render it beside the clean PNG.

@@ -16,20 +16,20 @@ Every agent tool reads this file. Keep it under 70 lines.
 
 ## Glyphs
 
-- Read `CONTEXT.md` before editing glyphs. Run `.venv/bin/python sources/drawing_harness.py --help` for reference selection, candidate proofs and edge comparison.
+- Read `CONTEXT.md` before editing glyphs. See `EVALS.md` and `.agents/skills/virtua-draft-glyph/SKILL.md` for the eval and new-glyph workflow.
 - The mark color is the state of a glyph. `CONTEXT.md` has the policy of each color.
-- Mark each AI drawing purple. Only Eli marks a contour glyph green. Never change a green contour glyph.
+- Mark each AI drawing purple (`com.runebender.markLabel` and `public.markColor`). Only Eli marks a contour glyph green. Never change a green contour glyph.
 - Every master has the same contours, points and components. `.venv/bin/fgtools lint-glifs` checks it.
-- If Runebender has the project open, draw there with `agent_apply`, one step in each call, and do not save.
+- If Runebender has the project open, stage edits with `propose_edits` and do not save.
 - If not, edit the GLIF text in its style: tabs, double quotes. Never call `font.save()`.
-- For a calculated edit, use `.venv/bin/fgtools edit`. Do not type the coordinates.
+- For a new organic glyph, use calibrated 3-glyph strips (`image-generator` + `runebender trace --mode strip`), refit on the 8-unit dyadic grid, and verify with the thickness heatmap.
 - Left sidebearing: move every point and component. Right sidebearing: change the advance only.
 - Register a new glyph in `contents.plist` and `public.glyphOrder` of every master.
 - Regular and Bold at 14 pt are drawn. After a change of one of them, run `make masters`: it calculates the other masters and keeps hand corrections.
 
 ## Checks
 
-- Before and after an edit, run `.venv/bin/fgtools render "<glyphs>"` and read the picture.
+- Before and after an edit, run `.venv/bin/fgtools render "<glyphs>"` and `.venv/bin/python sources/eval_harness.py verify <glyphs> --sheet-out output/evals/sheet.png` and read both pictures.
 - After an edit, run `make check-design GLYPHS="..."` and `make check-changes`.
 - For changes that affect the exported font, run `make build` and `make diff`. Explain each difference.
 - A second agent reviews a draft before Eli sees it: `pass`, or `fault` with the drawing fault and its location.
@@ -38,7 +38,7 @@ Every agent tool reads this file. Keep it under 70 lines.
 ## Proofs
 
 - Use the existing proof system for review. Create another specimen, renderer or review page only if Eli asks for one.
-- Use `fgtools render` for glyph comparisons and MCP `review_proof` for unsaved edits.
+- Use `fgtools render` for glyph comparisons and Runebender `proof` / `specimen` for unsaved edits.
 - Include this Proofs section in subagent assignments. Subagents return findings to the coordinating agent.
 - After the batch lands, the coordinating agent runs `make proofs` once to rebuild Print, Full and both grid PDFs from the current sources.
 - Start `.venv/bin/python sources/proof_review.py` if the index is offline. Verify the index and its four PDF links before handoff.
@@ -48,7 +48,7 @@ Every agent tool reads this file. Keep it under 70 lines.
 
 ## Repository
 
-- The repository holds the sources, this file, `CONTEXT.md`, `WORKLOG.md`, `README.md`, `Makefile` and `documentation/`.
+- The repository holds the sources, this file, `CONTEXT.md`, `EVALS.md`, `WORKLOG.md`, `README.md`, `Makefile`, `.agents/` and `documentation/`.
 - Use Git history for completed work. Keep durable instructions in their owning files.
 - Generated output goes to `output/`. Temporary files go to `~/Temp/`. Finished specimen assets are tracked beside their sources in documentation/media/. Other tracked files have at most 500 KB.
 - A file names only a command that can be installed. It never names a path on one machine.
