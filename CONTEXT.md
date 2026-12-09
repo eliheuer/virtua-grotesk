@@ -260,7 +260,7 @@ stroke_limit = 180
 - The at sign keeps the small italic a and the continuous double spiral. Look at the whole filled spiral, not at local measurements.
 - dollar uses the uppercase S as its body (7f8be952). section has bevelled terminals (22ccd03a).
 - A symbol made of lines is constructed from green symbols.
-  - An organic symbol is traced from an image with img2bez, with Virtua's construction, scale and weight.
+  - An organic symbol is drafted from a calibrated 3-glyph strip (`image-generator` flanked by green reference glyphs), traced with `runebender trace --mode strip` (`img2bez`), refitted onto the 8-unit dyadic grid, verified with the thickness heatmap (`sources/eval_harness.py`), and reviewed by a second agent. See [EVALS.md](EVALS.md) and [.agents/skills/virtua-draft-glyph/SKILL.md](.agents/skills/virtua-draft-glyph/SKILL.md).
 
 ## Proofs and media
 
