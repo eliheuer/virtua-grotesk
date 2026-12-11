@@ -106,6 +106,22 @@ status: ## Count the glyphs of each mark color into STATUS.md
 queue: ## List the glyphs that are not green, the ones that most composites use first
 	$(FGTOOLS) queue
 
+# make qa-set GLYPHS="a-z"
+# Runs deep CLI QA on a glyph set: G0/G1/G2 continuity, curvature comb,
+# dyadic grid conformance, and Runebender thickness heatmap beside a reference font.
+REF_FONT = reference-fonts/inter/Inter[opsz,wght].ttf
+MASTER = Regular
+qa-set: ## Deep CLI QA (G2, curvature comb, grid, heatmap): make qa-set GLYPHS="a-z"
+	@test -n "$(GLYPHS)" || { echo 'Name the glyphs: make qa-set GLYPHS="a-z"' >&2; exit 2; }
+	$(PYTHON) sources/eval_harness.py qa-set $(GLYPHS) --master "$(MASTER)" $(if $(wildcard $(REF_FONT)),--ref-font "$(REF_FONT)",) --out-dir output/evals/qa-set
+
+# make triage
+# Scans one master and script for Tier 0 bugs, weight outliers, curve flags,
+# spacing anomalies and outdated composites.
+SCRIPT = Latin
+triage: ## Scan a master and script for outline, weight, spacing and composite issues
+	$(PYTHON) sources/eval_harness.py triage --master "$(MASTER)" --script "$(SCRIPT)" --out-dir output/evals/triage
+
 # make check-design GLYPHS="n a"
 # Checks glyphs against the rules and the values in CONTEXT.md. Without
 # GLYPHS, it checks every glyph that is not green.
@@ -217,6 +233,6 @@ clean: ## Remove built fonts and generated review files.
 .PHONY: help
 .PHONY: setup venv
 .PHONY: build test test-google-fonts test-fontgarden
-.PHONY: status queue check-design check-changes render diff masters reference-fonts runebender
+.PHONY: status queue qa-set triage check-design check-changes render diff masters reference-fonts runebender
 .PHONY: release-site study-preview formats index site proofs standard-proofs family-proofs specimen x-animation media
 .PHONY: clean

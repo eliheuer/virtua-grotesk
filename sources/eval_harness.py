@@ -1,12 +1,13 @@
-"""Weight-heatmap verifier, contact-sheet proofs, and Neon + Runebender eval runner.
+"""Weight-heatmap verifier, dyadic-grid triage, compact codec, and Neon eval runner.
 
-Designed around the Bitter Lesson:
+Designed around the Bitter Lesson and Virtua Grotesk's dyadic grid:
 - Keep Tier 0 gates physical and minimal (compatibility, 2-unit grid, kinks, overlaps,
   interpolation sanity).
+- Track the 8-unit structural grid and 8-unit advances as soft defaults (never a hard
+  penalty on optical 2-unit curve corrections, and no popcount gates).
 - Use Runebender's own thickness heatmap (`runebender thickness`) as both a numeric
   consistency signal and a visual proof that Eli and Neon inspect directly.
-- Run headless evals through `agy` + `runebender mcp --font <copy>` so evals match
-  live production tooling.
+- Provide a compact MOVE/LINE/CURVE donor codec and bounded delta workflow for Neon.
 """
 from __future__ import annotations
 
@@ -52,12 +53,25 @@ DEFAULT_THICKNESS_REF = {
 }
 
 
-def thickness_reference(master: str, script: str, contract: dict) -> float:
+def is_small_glyph(glyph_name: str) -> bool:
+    """Superiors, ordinals, and spacing accents intentionally use lighter strokes than full-size letters."""
+    return (
+        glyph_name.endswith(('superior', 'inferior', 'comb', 'comb.alt', 'comb.narrow'))
+        or glyph_name in {
+            'ordfeminine', 'ordmasculine', 'acute', 'grave', 'circumflex', 'caron',
+            'dieresis', 'tilde', 'macron', 'breve', 'dotaccent', 'ring', 'cedilla',
+            'ogonek', 'hungarumlaut', 'commaaccent',
+        }
+    )
+
+
+def thickness_reference(master: str, script: str, contract: dict, glyph_name: str = '') -> float:
     base_master = master.replace(' 144pt', '')
     table = contract.get('thickness', {}).get(base_master, {})
-    if script in table:
-        return float(table[script])
-    return float(DEFAULT_THICKNESS_REF.get((base_master, script), 96))
+    base = float(table[script]) if script in table else float(DEFAULT_THICKNESS_REF.get((base_master, script), 96))
+    if glyph_name and is_small_glyph(glyph_name):
+        return round(base * 0.78, 1)
+    return base
 
 
 def glyph_svg_path(ufo_path: Path, glyph_name: str, layer: str = 'glyphs') -> str:
@@ -244,15 +258,18 @@ def verify_glyphs(glyph_names: list[str], masters: list[str], root: Path = ROOT,
             off8 = rec['off_8_points']
             curves = len(lint_glyph(evaluate_drafting.glif_path(root, master, name), name)) if rec['contours'] else 0
             overlap = has_contour_overlap(ufo, name) if rec['contours'] else False
-            ref_w = thickness_reference(master, script, contract)
+            ref_w = thickness_reference(master, script, contract, name)
             thick = measure_thickness(ufo, name, ref_w) if rec['contours'] else None
 
+            mixed = bool(rec['contours'] and rec['components'])
             if off2:
                 tier0_failures.append(f'{master}: {off2} points off 2-unit grid')
             if kinks:
                 tier0_failures.append(f'{master}: {kinks} kink(s)')
             if overlap:
                 tier0_failures.append(f'{master}: overlapping contours')
+            if mixed:
+                tier0_failures.append(f'{master}: mixed contours and components')
             if thick:
                 if abs(thick['med_ratio'] - 1.0) > 0.15:
                     pct = round((thick['med_ratio'] - 1.0) * 100)
@@ -266,8 +283,11 @@ def verify_glyphs(glyph_names: list[str], masters: list[str], root: Path = ROOT,
                 'mark_name': rec['color']['name'],
                 'mark_label': rec['color'].get('label'),
                 'width': analysis['width'],
+                'width_on_8': analysis.get('width_on_8', int(analysis['width']) % 8 == 0),
                 'stem': analysis.get('stem'),
                 'bar': analysis.get('bar'),
+                'points_total': analysis['grid']['points'],
+                'on_8_pct': round(100.0 * analysis['grid']['on_8'] / max(1, analysis['grid']['points']), 1),
                 'off_2': off2,
                 'off_8': off8,
                 'kinks': kinks,
@@ -301,10 +321,23 @@ def verify_glyphs(glyph_names: list[str], masters: list[str], root: Path = ROOT,
     return {'summary': summary, 'glyphs': results}
 
 
+def decomposed_polygons(ufo_path: Path, glyph_name: str) -> list[list[tuple[float, float]]]:
+    """Flatten a glyph (including any components) into polygons for filled rendering."""
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    gs = GlyphSet(str(ufo_path / 'glyphs'))
+    if glyph_name not in gs:
+        return []
+    rec = DecomposingRecordingPen(gs)
+    gs[glyph_name].draw(rec)
+    pen = evaluate_drafting.Polygons()
+    rec.replay(pen)
+    return pen.contours
+
+
 def glyph_x_offset(ufo_path: Path, glyph_name: str, scale: float, cell_w: int) -> tuple[float, float]:
     """Center a glyph horizontally inside cell_w, shrinking scale only if the ink box exceeds cell_w."""
-    parsed = evaluate_drafting.read(Path(ufo_path) / 'glyphs' / GlyphSet(str(ufo_path / 'glyphs')).contents[glyph_name])
-    xs = [x for c in parsed['contours'] for x, _ in c]
+    contours = decomposed_polygons(ufo_path, glyph_name)
+    xs = [x for c in contours for x, _ in c]
     if not xs:
         return scale, cell_w / 2.0
     min_x, max_x = min(xs), max(xs)
@@ -317,16 +350,13 @@ def glyph_x_offset(ufo_path: Path, glyph_name: str, scale: float, cell_w: int) -
 def render_filled_tile(ufo_path: Path, glyph_name: str, scale: float,
                        cell_w: int, cell_h: int, baseline_y: int) -> tuple[Image.Image, float, float]:
     """Render a black filled glyph on a transparent tile matching the heatmap geometry."""
-    gs = GlyphSet(str(ufo_path / 'glyphs'))
     tile = Image.new('RGBA', (cell_w, cell_h), (0, 0, 0, 0))
-    if glyph_name not in gs:
-        return tile, scale, cell_w / 2.0
-    parsed = evaluate_drafting.read(Path(ufo_path) / 'glyphs' / gs.contents[glyph_name])
-    if not parsed['contours']:
+    contours = decomposed_polygons(ufo_path, glyph_name)
+    if not contours:
         return tile, scale, cell_w / 2.0
     eff_scale, x_off = glyph_x_offset(ufo_path, glyph_name, scale, cell_w)
     mask = Image.new('1', (cell_w, cell_h), 0)
-    for contour in parsed['contours']:
+    for contour in contours:
         if len(contour) < 3:
             continue
         layer = Image.new('1', (cell_w, cell_h), 0)
@@ -409,7 +439,7 @@ def render_contact_sheet(report: dict, out_path: Path, title: str,
                 filled, eff_scale, x_off = render_filled_tile(ufo, name, scale, glyph_w, glyph_h, baseline_y)
                 sheet.paste(filled, (mx, my_fill), filled)
 
-                ref_w = thickness_reference(master, script, contract)
+                ref_w = thickness_reference(master, script, contract, name)
                 h_png = tmp_dir / f'{idx}_{mi}.png'
                 thick = measure_thickness(ufo, name, ref_w, out_png=h_png)
                 if thick and h_png.exists():
@@ -467,6 +497,708 @@ def mine_repairs(limit: int = 25) -> list[dict]:
         seen[(row['master'], row['glyph'])] = row
     picked = sorted(seen.values(), key=lambda r: (r['glyph'], r['master']))
     return picked[:limit]
+
+
+def glyph_codec(ufo_path: Path, glyph_name: str, layer: str = 'glyphs') -> str:
+    """Compact MOVE/LINE/CURVE/CLOSE outline format (Section 05) for low-token LLM reading."""
+    gs = GlyphSet(str(ufo_path / layer))
+    if glyph_name not in gs:
+        return f'# {glyph_name}: missing'
+    gpath = ufo_path / layer / gs.contents[glyph_name]
+    text = gpath.read_text()
+    adv = evaluate_drafting.parse(text)['advance']
+    rec = RecordingPen()
+    gs[glyph_name].draw(rec)
+
+    def fmt_pt(x, y):
+        xi, yi = round(x), round(y)
+        tag = ''
+        if xi % 2 != 0 or yi % 2 != 0:
+            tag = '!'
+        elif xi % 8 != 0 or yi % 8 != 0:
+            tag = '*'
+        return f'{xi} {yi}{tag}'
+
+    lines = [f'GLYPH {glyph_name} ADV {adv:g}  (* = 2-unit optical, ! = off-2)']
+    for op, pts in rec.value:
+        if op == 'moveTo':
+            lines.append(f'  MOVE {fmt_pt(*pts[0])}')
+        elif op == 'lineTo':
+            lines.append(f'  LINE {fmt_pt(*pts[0])}')
+        elif op == 'curveTo':
+            lines.append('  CURVE ' + ' | '.join(fmt_pt(x, y) for x, y in pts))
+        elif op == 'closePath':
+            lines.append('  CLOSE')
+    return '\n'.join(lines)
+
+
+def triage_master(master: str, script: str, out_dir: Path, root: Path = ROOT) -> dict:
+    """Scan all contour + composite + spacing issues for one master and script."""
+    out_dir = out_dir.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    src = project.load(root)
+    contract = src.design()
+    data = source_inventory.load_master(root, master, contract)
+    ufo = src.ufo(master, root)
+
+    contour_names = sorted(
+        name for name, rec in data.items()
+        if rec['contours'] and check_design.script_of(name, rec) == script
+    )
+    report = verify_glyphs(contour_names, [master], root=root)
+
+    # Spacing scan via Runebender
+    sp_run = subprocess.run(
+        [check_design.runebender(), 'spacing-scan', str(ufo), '--json', '--limit', '50'],
+        capture_output=True, text=True,
+    )
+    spacing_rows = []
+    if sp_run.returncode == 0 and sp_run.stdout.strip():
+        sp_json = json.loads(sp_run.stdout)
+        spacing_rows = [
+            row for row in sp_json.get('rows', [])
+            if row['glyph'] in data and check_design.script_of(row['glyph'], data[row['glyph']]) == script
+        ]
+
+    # Composite anchor recipe drift via Runebender compose
+    comp_run = subprocess.run(
+        [check_design.runebender(), 'compose', str(ufo), '--json'],
+        capture_output=True, text=True,
+    )
+    outdated_composites = []
+    if comp_run.returncode == 0 and comp_run.stdout.strip():
+        comp_json = json.loads(comp_run.stdout)
+        for name in comp_json.get('proposed', []):
+            if name in data and check_design.script_of(name, data[name]) == script:
+                outdated_composites.append(name)
+
+    # Accent prediction drift via fgtools check-accents
+    acc_run = subprocess.run(
+        ['.venv/bin/fgtools', 'check-accents', '--master', master],
+        cwd=root, capture_output=True, text=True,
+    )
+    accent_lines = [line.strip() for line in acc_run.stdout.splitlines() if line.strip()]
+
+    # Bucket contour issues by severity
+    p0_green = []
+    p0_other = []
+    p1_weight = []
+    p2_curves = []
+    adv_off8 = []
+
+    for g in report['glyphs']:
+        m = g['masters'][master]
+        is_green = m['mark_name'] == 'green'
+        if not g['tier0_pass']:
+            (p0_green if is_green else p0_other).append(g)
+        elif g['tier1_warnings']:
+            p1_weight.append(g)
+        elif m['curve_flags'] > 0 and not is_green:
+            p2_curves.append(g)
+        if not m['width_on_8']:
+            adv_off8.append({'glyph': g['glyph'], 'mark': m['mark_name'], 'width': m['width']})
+
+    # Render contact sheet of all flagged contour glyphs (P0 + P1 + top P2)
+    flagged = p0_green + p0_other + p1_weight + p2_curves
+    sheet_path = None
+    if flagged:
+        flagged_report = {
+            'summary': {
+                'total': len(flagged),
+                'tier0_pass': sum(1 for g in flagged if g['tier0_pass']),
+                'tier1_clean': sum(1 for g in flagged if g['tier0_pass'] and not g['tier1_warnings']),
+                'masters_checked': [master],
+            },
+            'glyphs': flagged,
+        }
+        sheet_path = render_contact_sheet(
+            flagged_report,
+            out_dir / f'triage-{master.lower()}-{script.lower()}-sheet.png',
+            title=f'Triage Flagged: {master} {script} ({len(flagged)} glyphs)',
+            masters=[master],
+            root=root,
+        )
+
+    # Summary stats across all contour glyphs in this script
+    on8_vals = [g['masters'][master]['on_8_pct'] for g in report['glyphs']]
+    med_vals = [g['masters'][master]['thickness']['median'] for g in report['glyphs']
+                if g['masters'][master].get('thickness')]
+    summary = {
+        'master': master,
+        'script': script,
+        'total_contours': len(contour_names),
+        'green_contours': sum(1 for g in report['glyphs'] if g['masters'][master]['mark_name'] == 'green'),
+        'tier0_pass': report['summary']['tier0_pass'],
+        'weight_clean': report['summary']['tier1_clean'],
+        'mean_on_8_pct': round(float(np.mean(on8_vals)), 1) if on8_vals else None,
+        'median_thickness': round(float(np.median(med_vals)), 1) if med_vals else None,
+        'p0_green_regressions': [g['glyph'] for g in p0_green],
+        'p0_non_green_tier0': [g['glyph'] for g in p0_other],
+        'p1_weight_outliers': [g['glyph'] for g in p1_weight],
+        'p2_curve_flags_non_green': [g['glyph'] for g in p2_curves],
+        'advances_off_8': len(adv_off8),
+        'spacing_anomalies': len(spacing_rows),
+        'outdated_composites': len(outdated_composites),
+    }
+
+    triage_data = {
+        'summary': summary,
+        'p0_green': p0_green,
+        'p0_other': p0_other,
+        'p1_weight': p1_weight,
+        'p2_curves': p2_curves,
+        'advances_off_8': adv_off8,
+        'spacing_scan': spacing_rows,
+        'outdated_composites': outdated_composites,
+        'check_accents': accent_lines,
+        'all_contours': report['glyphs'],
+        'sheet': str(sheet_path) if sheet_path else None,
+    }
+    (out_dir / 'triage.json').write_text(json.dumps(triage_data, indent=2) + '\n')
+
+    # Write concise Markdown backlog
+    md = [
+        f'# {master} {script} Issue Triage',
+        '',
+        f"- Contour glyphs scanned: **{summary['total_contours']}** ({summary['green_contours']} green)",
+        f"- Tier 0 pass: **{summary['tier0_pass']}/{summary['total_contours']}**, Weight clean: **{summary['weight_clean']}/{summary['total_contours']}**",
+        f"- Median thickness: **{summary['median_thickness']} u**, Mean 8-unit grid share: **{summary['mean_on_8_pct']}%**, Advances off-8: **{summary['advances_off_8']}**",
+        f"- Spacing anomalies (`runebender spacing-scan`): **{summary['spacing_anomalies']}**, Outdated composites (`runebender compose`): **{summary['outdated_composites']}**",
+        '',
+    ]
+    if p0_green:
+        md.append('## P0: Green regressions (fix first)')
+        for g in p0_green:
+            md.append(f"- `{g['glyph']}`: {'; '.join(g['tier0_failures'])}")
+        md.append('')
+    if p0_other:
+        md.append('## P0: Non-green Tier 0 defects (off-2, kinks, overlaps)')
+        for g in p0_other:
+            m = g['masters'][master]
+            md.append(f"- `{g['glyph']}` ({m['mark_name']}): {'; '.join(g['tier0_failures'])}")
+        md.append('')
+    if p1_weight:
+        md.append('## P1: Weight-heatmap outliers')
+        for g in p1_weight:
+            m = g['masters'][master]
+            md.append(f"- `{g['glyph']}` ({m['mark_name']}): {'; '.join(g['tier1_warnings'])}")
+        md.append('')
+    if p2_curves:
+        md.append('## P2: Non-green curve-lint flags')
+        for g in p2_curves:
+            m = g['masters'][master]
+            t = m['thickness']
+            md.append(f"- `{g['glyph']}` ({m['mark_name']}): {m['curve_flags']} curve flag(s), med {t['median']} u, on-8 {m['on_8_pct']}%")
+        md.append('')
+    if spacing_rows:
+        md.append('## P3: Spacing anomalies')
+        for row in spacing_rows:
+            md.append(f"- `{row['glyph']}` {row['side']}: {row['bearing']:g} vs `{row['reference']}` {row['reference_bearing']:g} (`{row['text']}`)")
+        md.append('')
+    if outdated_composites:
+        md.append(f'## P3: Outdated composites ({len(outdated_composites)})')
+        md.append(', '.join(f'`{n}`' for n in outdated_composites))
+        md.append('')
+    (out_dir / 'triage.md').write_text('\n'.join(md))
+    return triage_data
+
+
+def cubic_curvature_samples(p0, p1, p2, p3, steps: int = 32):
+    """Return list of (x, y, nx, ny, kappa) along a cubic Bezier segment."""
+    x0, y0 = p0
+    x1, y1 = p1
+    x2, y2 = p2
+    x3, y3 = p3
+    out = []
+    for i in range(steps + 1):
+        t = i / steps
+        mt = 1.0 - t
+        x = mt**3 * x0 + 3 * mt**2 * t * x1 + 3 * mt * t**2 * x2 + t**3 * x3
+        y = mt**3 * y0 + 3 * mt**2 * t * y1 + 3 * mt * t**2 * y2 + t**3 * y3
+        dx = 3 * mt**2 * (x1 - x0) + 6 * mt * t * (x2 - x1) + 3 * t**2 * (x3 - x2)
+        dy = 3 * mt**2 * (y1 - y0) + 6 * mt * t * (y2 - y1) + 3 * t**2 * (y3 - y2)
+        ddx = 6 * mt * (x2 - 2 * x1 + x0) + 6 * t * (x3 - 2 * x2 + x1)
+        ddy = 6 * mt * (y2 - 2 * y1 + y0) + 6 * t * (y3 - 2 * y2 + y1)
+        speed2 = dx * dx + dy * dy
+        if speed2 < 1e-9:
+            continue
+        speed = math.sqrt(speed2)
+        kappa = (dx * ddy - dy * ddx) / (speed2 * speed)
+        # Leftward unit normal
+        nx, ny = -dy / speed, dx / speed
+        out.append((x, y, nx, ny, kappa))
+    return out
+
+
+def analyze_curvature_comb(ufo_path: Path, glyph_name: str, layer: str = 'glyphs') -> dict:
+    """Compute exact cubic curvature comb samples, inflections, and curvature spikes."""
+    gs = GlyphSet(str(ufo_path / layer))
+    if glyph_name not in gs:
+        return {'segments': [], 'inflections': [], 'spikes': [], 'max_abs_kappa': 0.0}
+    rec = RecordingPen()
+    gs[glyph_name].draw(rec)
+    segments = []
+    inflections = []
+    spikes = []
+    max_k = 0.0
+    start = cur = None
+    for op, pts in rec.value:
+        if op == 'moveTo':
+            start = cur = pts[0]
+        elif op == 'lineTo':
+            segments.append(('line', [cur, pts[0]]))
+            cur = pts[0]
+        elif op == 'curveTo':
+            samples = cubic_curvature_samples(cur, pts[0], pts[1], pts[2], steps=28)
+            segments.append(('curve', samples))
+            # Detect interior inflection points (sign change in kappa with non-trivial magnitude)
+            prev_sign = 0
+            for idx, (x, y, nx, ny, k) in enumerate(samples):
+                ak = abs(k)
+                if ak > max_k:
+                    max_k = ak
+                if ak > 0.060:
+                    spikes.append({'x': round(x, 1), 'y': round(y, 1), 'kappa': round(k, 5)})
+                if ak > 2e-4:
+                    sign = 1 if k > 0 else -1
+                    if prev_sign != 0 and sign != prev_sign:
+                        inflections.append({'x': round(x, 1), 'y': round(y, 1)})
+                    prev_sign = sign
+            cur = pts[2]
+        elif op == 'closePath' and cur is not None and start is not None and cur != start:
+            segments.append(('line', [cur, start]))
+            cur = start
+    # Collapse nearby spikes within 16 font units
+    dedup_spikes = []
+    for sp in spikes:
+        if not any(math.hypot(sp['x'] - o['x'], sp['y'] - o['y']) < 16 for o in dedup_spikes):
+            dedup_spikes.append(sp)
+    return {
+        'segments': segments,
+        'inflections': inflections,
+        'spikes': dedup_spikes,
+        'max_abs_kappa': round(max_k, 5),
+    }
+
+
+def reference_glyph_svg(ref_ttf: Path, char: str, weight: float = 400.0,
+                        target_xheight: float = 576.0) -> tuple[str, float, float] | None:
+    """Extract a normalized SVG path (scaled to Virtua's x-height) and its reference stem from a TTF."""
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib.instancer import instantiateVariableFont
+
+    with TTFont(ref_ttf) as font:
+        if 'fvar' in font:
+            axes = {a.axisTag: a.defaultValue for a in font['fvar'].axes}
+            if 'wght' in axes:
+                axes['wght'] = weight
+            if 'opsz' in axes:
+                axes['opsz'] = 14.0
+            font = instantiateVariableFont(font, axes, inplace=False)
+        cmap = font.getBestCmap()
+        gname = cmap.get(ord(char))
+        if not gname:
+            return None
+        os2 = font['OS/2']
+        ref_xh = getattr(os2, 'sxHeight', None) or round(font['head'].unitsPerEm * 0.52)
+        scale = target_xheight / float(ref_xh)
+        gset = font.getGlyphSet()
+        pen = SVGPathPen(gset)
+        gset[gname].draw(TransformPen(pen, (scale, 0, 0, scale, 0, 0)))
+        cmds = pen.getCommands()
+        # Measure control 'n' or 'o' stem width in the reference font for normalized ±20% scale
+        ctrl_name = cmap.get(ord('n')) or cmap.get(ord('H'))
+        ctrl_cmds = ''
+        if ctrl_name:
+            cpen = SVGPathPen(gset)
+            gset[ctrl_name].draw(TransformPen(cpen, (scale, 0, 0, scale, 0, 0)))
+            ctrl_cmds = cpen.getCommands()
+        return cmds, scale, ctrl_cmds
+
+
+def measure_svg_thickness(commands: str, reference: float, out_png: Path | None = None) -> dict | None:
+    """Measure Runebender thickness directly on an SVG path string."""
+    if not commands:
+        return None
+    with tempfile.TemporaryDirectory(prefix='vg-svgthick-') as tmp:
+        pfile = Path(tmp) / 'outline.path'
+        png = out_png if out_png is not None else Path(tmp) / 'heat.png'
+        pfile.write_text(commands)
+        if out_png is not None:
+            out_png.parent.mkdir(parents=True, exist_ok=True)
+        run = subprocess.run(
+            [check_design.runebender(), '--json', 'thickness', str(pfile),
+             '--reference', str(reference), '--units-per-em', '1024', '--out', str(png)],
+            capture_output=True, text=True, check=True,
+        )
+        meta = json.loads(run.stdout)
+        im = np.array(Image.open(png))
+    ink = im[im[:, :, 3] > 200]
+    if len(ink) == 0:
+        return None
+    g = ink[:, 1].astype(float)
+    ratio = np.where(
+        g >= 125.0,
+        1.0 - 0.2 * (g - 125.0) / (190.0 - 125.0),
+        1.0 + 0.2 * (125.0 - g) / (125.0 - 94.0),
+    )
+    ratio = np.clip(ratio, 0.80, 1.20)
+    widths = ratio * reference
+    med = float(np.median(widths))
+    return {
+        'reference': round(reference, 1),
+        'p10': round(float(np.percentile(widths, 10)), 1),
+        'median': round(med, 1),
+        'p90': round(float(np.percentile(widths, 90)), 1),
+        'med_ratio': round(med / reference, 3),
+        'thin_pct': round(float((ratio <= 0.85).mean() * 100.0), 1),
+        'hot_pct': round(float((ratio >= 1.15).mean() * 100.0), 1),
+        'origin': meta['origin'],
+        'cell': meta['cell'],
+    }
+
+
+def render_curvature_comb_tile(ufo_path: Path, glyph_name: str, analysis: dict, comb: dict,
+                               scale: float, cell_w: int, cell_h: int, baseline_y: int) -> Image.Image:
+    """Render outline, signed curvature comb teeth, continuity badges, and dyadic grid points."""
+    tile = Image.new('RGB', (cell_w, cell_h), (252, 252, 249))
+    draw = ImageDraw.Draw(tile)
+    eff_scale, x_off = glyph_x_offset(ufo_path, glyph_name, scale, cell_w)
+
+    def to_px(x, y):
+        return (x * eff_scale + x_off, baseline_y - y * eff_scale)
+
+    # Baseline and x-height guides
+    draw.line([(4, baseline_y), (cell_w - 4, baseline_y)], fill=(230, 230, 224), width=1)
+    xh_y = round(baseline_y - 576 * eff_scale)
+    draw.line([(4, xh_y), (cell_w - 4, xh_y)], fill=(236, 236, 230), width=1)
+
+    # Draw curvature comb teeth (clamped to avoid covering neighboring cards)
+    comb_gain = 1800.0 * eff_scale
+    max_tooth = 30.0
+    for kind, data in comb['segments']:
+        if kind == 'line':
+            draw.line([to_px(*data[0]), to_px(*data[1])], fill=(45, 45, 50), width=2)
+        else:
+            if len(data) < 2:
+                continue
+            pts_px = [to_px(x, y) for x, y, _, _, _ in data]
+            tips_px = []
+            for x, y, nx, ny, k in data:
+                tooth = max(-max_tooth, min(max_tooth, k * comb_gain))
+                # Plot comb outward along normal (flip y for image coords)
+                px, py = to_px(x, y)
+                tx = px + nx * tooth
+                ty = py - ny * tooth
+                tips_px.append((tx, ty))
+                col = (64, 132, 214) if k >= 0 else (204, 102, 54)
+                draw.line([(px, py), (tx, ty)], fill=col, width=1)
+            # Outer envelope of comb
+            if len(tips_px) >= 2:
+                draw.line(tips_px, fill=(80, 140, 200), width=1)
+            draw.line(pts_px, fill=(35, 35, 40), width=2)
+
+    # Plot on-curve points colored by dyadic grid level (green=8, blue=2, red=off-2)
+    gs = GlyphSet(str(ufo_path / 'glyphs'))
+    gtext = (ufo_path / 'glyphs' / gs.contents[glyph_name]).read_text()
+    import re as _re
+    for m in _re.finditer(r'<point\s+([^>]+)/>', gtext):
+        attrs = m.group(1)
+        if 'type=' not in attrs:
+            continue
+        xm = _re.search(r'x="([-\d.]+)"', attrs)
+        ym = _re.search(r'y="([-\d.]+)"', attrs)
+        if not xm or not ym:
+            continue
+        x, y = float(xm.group(1)), float(ym.group(1))
+        px, py = to_px(x, y)
+        on2 = (abs(x - round(x)) < 1e-6 and abs(y - round(y)) < 1e-6 and round(x) % 2 == 0 and round(y) % 2 == 0)
+        on8 = on2 and (round(x) % 8 == 0 and round(y) % 8 == 0)
+        col = (40, 152, 86) if on8 else ((56, 118, 214) if on2 else (216, 44, 44))
+        draw.rectangle([px - 2, py - 2, px + 2, py + 2], fill=col)
+
+    # Highlight Runebender continuity issues (kink = red circle, G1 jump >= 0.15 = amber circle)
+    for issue in analysis['nodes']['issues']:
+        px, py = to_px(issue['x'], issue['y'])
+        if issue['level'] == 'kink':
+            draw.ellipse([px - 6, py - 6, px + 6, py + 6], outline=(220, 32, 32), width=2)
+        elif issue['level'] == 'g1' and issue.get('curvature_jump', 0) >= 0.12:
+            draw.ellipse([px - 5, py - 5, px + 5, py + 5], outline=(218, 134, 24), width=2)
+
+    # Highlight interior inflections (purple dot)
+    for inf in comb['inflections']:
+        px, py = to_px(inf['x'], inf['y'])
+        draw.ellipse([px - 4, py - 4, px + 4, py + 4], outline=(146, 64, 204), width=2)
+
+    return tile
+
+
+def qa_glyph_set(glyph_names: list[str], master: str, out_dir: Path,
+                 ref_font: Path | None = None, root: Path = ROOT) -> dict:
+    """Deep CLI QA for a glyph set: G0/G1/G2 continuity, curvature comb, dyadic grid, and weight vs reference."""
+    out_dir = out_dir.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    src = project.load(root)
+    contract = src.design()
+    data = source_inventory.load_master(root, master, contract)
+    ufo = src.ufo(master, root)
+
+    # Calibrate reference font's 'n' stem if a reference TTF was supplied
+    ref_stem = 96.0
+    ref_label = ref_font.stem if ref_font else None
+    if ref_font is not None and ref_font.exists():
+        sample_n = reference_glyph_svg(ref_font, 'n')
+        if sample_n:
+            # Find reference font's own median thickness on 'n' using initial probe 96
+            probe = measure_svg_thickness(sample_n[0], 96.0)
+            if probe:
+                ref_stem = probe['median']
+
+    rows = []
+    for name in glyph_names:
+        if name not in data:
+            continue
+        rec = data[name]
+        script = check_design.script_of(name, rec)
+        analysis = check_design.analyze(master, rec, root=root)
+        comb = analyze_curvature_comb(ufo, name)
+        ref_w = thickness_reference(master, script, contract, name)
+        thick = measure_thickness(ufo, name, ref_w) if rec['contours'] else None
+        curves = len(lint_glyph(evaluate_drafting.glif_path(root, master, name), name)) if rec['contours'] else 0
+        overlap = has_contour_overlap(ufo, name) if rec['contours'] else False
+
+        nodes = analysis['nodes']
+        g1_issues = [i for i in nodes['issues'] if i['level'] == 'g1']
+        max_g1_jump = max((i.get('curvature_jump', 0.0) for i in g1_issues), default=0.0)
+        off2 = rec['off_2_points']
+        off8 = rec['off_8_points']
+        pts_total = analysis['grid']['points']
+        on8_pct = round(100.0 * analysis['grid']['on_8'] / max(1, pts_total), 1)
+
+        # Optional reference-font normalized thickness comparison (for translating weight distribution)
+        ref_thick = None
+        ref_char = chr(rec['unicodes'][0]) if rec.get('unicodes') else (name if len(name) == 1 else '')
+        if ref_font is not None and ref_font.exists() and ref_char:
+            rsvg = reference_glyph_svg(ref_font, ref_char)
+            if rsvg:
+                ref_thick = measure_svg_thickness(rsvg[0], ref_stem)
+
+        issues = []
+        severity = 0
+        if off2:
+            issues.append(f'{off2} off-2 grid')
+            severity += 100
+        if nodes['kink']:
+            issues.append(f"{nodes['kink']} kink(s)")
+            severity += 100
+        if overlap:
+            issues.append('overlap')
+            severity += 100
+        if max_g1_jump >= 0.20:
+            issues.append(f'G1 jump {max_g1_jump:.2f}')
+            severity += 30
+        elif g1_issues:
+            issues.append(f"{len(g1_issues)} mild G1 (max {max_g1_jump:.2f})")
+            severity += 10
+        if comb['spikes']:
+            issues.append(f"{len(comb['spikes'])} curv spike(s) (max {comb['max_abs_kappa']:.3f})")
+            severity += 25
+        if comb['inflections']:
+            issues.append(f"{len(comb['inflections'])} inflection(s)")
+            severity += 15
+        if thick and abs(thick['med_ratio'] - 1.0) > 0.12:
+            pct = round((thick['med_ratio'] - 1.0) * 100)
+            issues.append(f"weight {thick['median']} ({pct:+d}% vs {ref_w:g})")
+            severity += 20
+        if thick and thick['hot_pct'] >= 25.0:
+            issues.append(f"hot {thick['hot_pct']}%")
+            severity += 15
+        if curves:
+            issues.append(f'{curves} curve-lint')
+            severity += 10
+
+        rows.append({
+            'glyph': name,
+            'mark': rec['color']['name'],
+            'severity': severity,
+            'issues': issues,
+            'width': analysis['width'],
+            'width_on_8': analysis.get('width_on_8', int(analysis['width']) % 8 == 0),
+            'off_2': off2,
+            'off_8': off8,
+            'on_8_pct': on8_pct,
+            'kinks': nodes['kink'],
+            'g1': nodes['g1'],
+            'g2': nodes['g2'],
+            'g3': nodes['g3'],
+            'g1_line': nodes['g1_line'],
+            'max_g1_jump': round(max_g1_jump, 3),
+            'node_issues': nodes['issues'],
+            'max_curvature': round(analysis['max_curvature'], 5),
+            'comb_max_kappa': comb['max_abs_kappa'],
+            'inflections': comb['inflections'],
+            'spikes': comb['spikes'],
+            'curve_lint': curves,
+            'overlap': overlap,
+            'thickness': thick,
+            'ref_thickness': ref_thick,
+            '_analysis': analysis,
+            '_comb': comb,
+        })
+
+    # Render full 3-band QA contact sheet:
+    # Top: Filled (+ Ref font if given), Middle: Thickness Heatmap (+ Ref heatmap), Bottom: Curvature Comb + Dyadic Points
+    cols = 4
+    scale = 0.145
+    tile_w = 184
+    tile_h = 176
+    baseline_y = 132
+    has_ref = ref_font is not None and ref_font.exists()
+    card_w = (tile_w * 2 + 28) if has_ref else (tile_w + 24)
+    card_h = tile_h * 3 + 92
+    margin, header_h = 24, 56
+    n_rows = max(1, math.ceil(len(rows) / cols))
+    img_w = margin * 2 + cols * card_w + (cols - 1) * 16
+    img_h = header_h + margin * 2 + n_rows * card_h + (n_rows - 1) * 16
+
+    sheet = Image.new('RGB', (img_w, img_h), (248, 247, 243))
+    draw = ImageDraw.Draw(sheet)
+    font_title = ImageFont.load_default(20)
+    font_head = ImageFont.load_default(14)
+    font_small = ImageFont.load_default(11)
+    clean_count = sum(1 for r in rows if r['severity'] == 0)
+    hdr = f"QA Set ({master}, {len(rows)} glyphs) | Clean: {clean_count}/{len(rows)}"
+    if ref_label:
+        hdr += f" | Ref: {ref_label} (stem {ref_stem:g}u)"
+    draw.text((margin, 16), hdr, fill=(25, 25, 25), font=font_title)
+
+    with tempfile.TemporaryDirectory(prefix='vg-qaset-') as tmp:
+        tmp_dir = Path(tmp)
+        for idx, r in enumerate(rows):
+            ri, ci = divmod(idx, cols)
+            x0 = margin + ci * (card_w + 16)
+            y0 = header_h + margin + ri * (card_h + 16)
+            sev = r['severity']
+            if sev >= 100:
+                border, badge = (196, 56, 48), 'FAIL'
+            elif sev >= 20:
+                border, badge = (198, 122, 24), 'CHECK'
+            elif sev > 0:
+                border, badge = (150, 140, 60), 'MINOR'
+            else:
+                border, badge = (46, 138, 86), 'CLEAN'
+            draw.rounded_rectangle([x0, y0, x0 + card_w, y0 + card_h], radius=6,
+                                   fill=(255, 255, 255), outline=border, width=2)
+            draw.text((x0 + 10, y0 + 8),
+                      f"{r['glyph']}  G2:{r['g2']} G1:{r['g1']} k:{r['kinks']} on8:{r['on_8_pct']:g}%",
+                      fill=(20, 20, 20), font=font_head)
+            draw.text((x0 + card_w - 58, y0 + 8), badge, fill=border, font=font_head)
+
+            # Row 1: Virtua filled (left) + Ref filled (right, if ref_font)
+            y_r1 = y0 + 30
+            y_r2 = y_r1 + tile_h + 2
+            y_r3 = y_r2 + tile_h + 2
+            mx = x0 + 10
+            draw.line([(mx + 4, y_r1 + baseline_y), (mx + tile_w - 4, y_r1 + baseline_y)], fill=(230, 230, 224))
+            filled, eff_scale, x_off = render_filled_tile(ufo, r['glyph'], scale, tile_w, tile_h, baseline_y)
+            sheet.paste(filled, (mx, y_r1), filled)
+
+            # Row 2: Virtua thickness heatmap
+            draw.line([(mx + 4, y_r2 + baseline_y), (mx + tile_w - 4, y_r2 + baseline_y)], fill=(230, 230, 224))
+            ref_w = thickness_reference(master, 'Latin', contract, r['glyph'])
+            h_png = tmp_dir / f'v_{idx}.png'
+            thick = measure_thickness(ufo, r['glyph'], ref_w, out_png=h_png)
+            if thick and h_png.exists():
+                with Image.open(h_png) as raw:
+                    px_scale = eff_scale * thick['cell']
+                    heat = raw.resize((max(1, round(raw.width * px_scale)),
+                                       max(1, round(raw.height * px_scale))), Image.Resampling.LANCZOS)
+                ox, oy = thick['origin']
+                sheet.paste(heat, (round(mx + x_off + ox * eff_scale),
+                                   round(y_r2 + baseline_y - oy * eff_scale)), heat)
+
+            # Reference font filled + heatmap on right column if present
+            ref_char = chr(data[r['glyph']]['unicodes'][0]) if data[r['glyph']].get('unicodes') else (r['glyph'] if len(r['glyph']) == 1 else '')
+            if has_ref and ref_char:
+                rx = mx + tile_w + 8
+                rsvg = reference_glyph_svg(ref_font, ref_char)
+                if rsvg:
+                    rcmds = rsvg[0]
+                    rh_png = tmp_dir / f'ref_{idx}.png'
+                    rth = measure_svg_thickness(rcmds, ref_stem, out_png=rh_png)
+                    if rth and rh_png.exists():
+                        with Image.open(rh_png) as raw:
+                            px_scale = scale * rth['cell']
+                            rheat = raw.resize((max(1, round(raw.width * px_scale)),
+                                                max(1, round(raw.height * px_scale))), Image.Resampling.LANCZOS)
+                        # Center reference heatmap horizontally in right tile
+                        rw_px = rheat.width
+                        rx_pos = round(rx + (tile_w - rw_px) / 2.0)
+                        ry_pos = round(y_r2 + baseline_y - rth['origin'][1] * scale)
+                        draw.line([(rx + 4, y_r1 + baseline_y), (rx + tile_w - 4, y_r1 + baseline_y)], fill=(230, 230, 224))
+                        draw.line([(rx + 4, y_r2 + baseline_y), (rx + tile_w - 4, y_r2 + baseline_y)], fill=(230, 230, 224))
+                        # Black silhouette from heatmap alpha mask for Row 1!
+                        alpha = rheat.getchannel('A')
+                        sil = Image.new('RGBA', rheat.size, (45, 45, 52, 255))
+                        sheet.paste(sil, (rx_pos, round(y_r1 + baseline_y - rth['origin'][1] * scale)), alpha)
+                        sheet.paste(rheat, (rx_pos, ry_pos), rheat)
+
+            # Row 3: Curvature comb + continuity + dyadic grid points (full card width or centered)
+            comb_w = card_w - 20
+            comb_tile = render_curvature_comb_tile(
+                ufo, r['glyph'], r['_analysis'], r['_comb'], scale, comb_w, tile_h, baseline_y
+            )
+            sheet.paste(comb_tile, (mx, y_r3))
+
+            # Footer captions
+            t = r['thickness']
+            line1 = f"med {t['median']} ({t['p10']:g}-{t['p90']:g}) hot {t['hot_pct']}%  maxK {r['comb_max_kappa']:.4f}" if t else 'empty'
+            if r['ref_thickness']:
+                rt = r['ref_thickness']
+                line1 += f"  | ref med {rt['median']} hot {rt['hot_pct']}%"
+            line2 = '; '.join(r['issues'][:3]) if r['issues'] else 'clean: 0 kinks, 0 off-2, smooth comb'
+            draw.text((x0 + 10, y0 + card_h - 46), line1[:62], fill=(45, 45, 45), font=font_small)
+            draw.text((x0 + 10, y0 + card_h - 26), line2[:62], fill=border if r['issues'] else (60, 120, 80), font=font_small)
+
+    sheet_path = out_dir / 'qa-set-sheet.png'
+    sheet.save(sheet_path)
+
+    # Strip internal objects before saving JSON
+    clean_rows = [{k: v for k, v in r.items() if not k.startswith('_')} for r in rows]
+    ranked = sorted(clean_rows, key=lambda r: (-r['severity'], r['glyph']))
+    summary = {
+        'master': master,
+        'total': len(clean_rows),
+        'clean': clean_count,
+        'tier0_fail': sum(1 for r in clean_rows if r['severity'] >= 100),
+        'needs_work': sum(1 for r in clean_rows if 20 <= r['severity'] < 100),
+        'minor': sum(1 for r in clean_rows if 0 < r['severity'] < 20),
+        'reference_font': str(ref_font) if ref_font else None,
+        'sheet': str(sheet_path),
+    }
+    report = {'summary': summary, 'ranked': ranked, 'glyphs': clean_rows}
+    (out_dir / 'qa-set.json').write_text(json.dumps(report, indent=2) + '\n')
+
+    # Write crisp Markdown QA report
+    md = [
+        f"# QA Set Report ({master}, {len(clean_rows)} glyphs)",
+        '',
+        f"- Clean: **{clean_count}/{len(clean_rows)}**, Tier 0 fail: **{summary['tier0_fail']}**, Check/Needs work: **{summary['needs_work']}**, Minor: **{summary['minor']}**",
+        f"- Reference font comparison: `{ref_label or 'none'}`",
+        '',
+        '| Glyph | Status | Med u | Hot% | G2 | G1 (max jump) | Kinks | Spikes | Infl | Off-2 | On-8% | Issues |',
+        '| --- | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |',
+    ]
+    for r in ranked:
+        st = 'FAIL' if r['severity'] >= 100 else ('CHECK' if r['severity'] >= 20 else ('MINOR' if r['severity'] > 0 else 'CLEAN'))
+        t = r['thickness']
+        med = f"{t['median']:.1f}" if t else '-'
+        hot = f"{t['hot_pct']:.1f}%" if t else '-'
+        g1s = f"{r['g1']} ({r['max_g1_jump']:.2f})" if r['g1'] else '0'
+        md.append(f"| `{r['glyph']}` | {st} | {med} | {hot} | {r['g2']} | {g1s} | {r['kinks']} | {len(r['spikes'])} | {len(r['inflections'])} | {r['off_2']} | {r['on_8_pct']}% | {'; '.join(r['issues'])} |")
+    (out_dir / 'qa-set.md').write_text('\n'.join(md) + '\n')
+    return report
 
 
 def find_candidate_layer(ufo_path: Path, glyph_name: str) -> str:
@@ -542,13 +1274,27 @@ def prepare_latin_eval(manifest_path: Path, suite: str, run_dir: Path,
         '## Instructions',
         '',
         '- Work ONLY in this directory. Do not read files outside this directory or Git history.',
+        '- Prefer bounded delta edits (`transform_points`, `set_point`, `adjust_width`) over rewriting whole outlines when repairing existing glyphs.',
+        '- Hard Tier 0 rules: 100% on the 2-unit grid, 0 kinks, 0 overlapping contours.',
+        '- Default new structural coordinates, bevels (16 exposed / 8 tight), and advances to the 8-unit grid; use the 2-unit subgrid only for fine optical curve adjustments.',
         '- Use Runebender tools to inspect donors and verify your result: call MCP tools if available, '
         'or run `runebender agent call analyze_glyph --font sources/VirtuaGrotesk-Regular.ufo --args \'{"glyph":"..."}\'`, '
         '`runebender proof`, and `runebender thickness --json --reference 96 --out proofs/<glyph>-heat.png <path>` and read the rendered PNG.',
-        '- Match the style, bevels (16 exposed / 8 tight), 2-unit grid (8-unit structural), and thickness of the green reference glyphs.',
         '- Submit your finished drawing for each glyph using `propose_edits` (or write it cleanly into `sources/`).',
         '- Check every glyph with `analyze_glyph` (0 kinks, on 2-unit grid) and inspect a `proof` beside its donors before stopping.',
     ])
+    # Append compact MOVE/LINE/CURVE donor codec for named donors (Section 05: low-token LLM reference)
+    donor_names = []
+    for case in cases:
+        for dname in case.get('from', []):
+            if dname not in donor_names:
+                donor_names.append(dname)
+    if donor_names:
+        lines.extend(['', '## Compact donor outlines (MOVE/LINE/CURVE codec)', '', '```text'])
+        for dname in donor_names:
+            lines.append(glyph_codec(dst_ufo, dname))
+            lines.append('')
+        lines.append('```')
     (run_dir / 'TASK.md').write_text('\n'.join(lines) + '\n')
     meta = {'suite': suite, 'master': master, 'manifest': str(manifest_path),
             'thickness_reference': manifest['meta']['thickness_reference'],
@@ -810,6 +1556,21 @@ def main() -> int:
     sl = sub.add_parser('score-latin', help='Score an existing Regular Latin eval run directory')
     sl.add_argument('run_dir', type=Path)
 
+    tr = sub.add_parser('triage', help='Scan a master + script for Tier 0, thickness, curve, spacing, and composite issues')
+    tr.add_argument('--master', default='Regular')
+    tr.add_argument('--script', default='Latin', choices=['Latin', 'Arabic', 'Hebrew', 'Symbol'])
+    tr.add_argument('--out-dir', type=Path, default=OUTPUT_DIR / 'triage')
+
+    cd = sub.add_parser('codec', help='Print compact MOVE/LINE/CURVE outline codec for glyphs')
+    cd.add_argument('glyphs', nargs='+')
+    cd.add_argument('--master', default='Regular')
+
+    qa = sub.add_parser('qa-set', help='Deep CLI QA for a glyph set: G0/G1/G2 continuity, curvature comb, dyadic grid, and weight vs reference font')
+    qa.add_argument('glyphs', nargs='+', help='Glyph names, or "a-z" / "A-Z"')
+    qa.add_argument('--master', default='Regular')
+    qa.add_argument('--ref-font', type=Path, help='Optional reference TTF for side-by-side normalized weight distribution')
+    qa.add_argument('--out-dir', type=Path, default=OUTPUT_DIR / 'qa-set')
+
     args = parser.parse_args()
     if args.command == 'verify':
         report = verify_glyphs(args.glyphs, args.masters)
@@ -840,6 +1601,28 @@ def main() -> int:
     if args.command == 'score-latin':
         report = score_latin_eval(args.run_dir)
         print(json.dumps(report['summary'], indent=2))
+        return 0
+    if args.command == 'triage':
+        data = triage_master(args.master, args.script, args.out_dir)
+        print(json.dumps(data['summary'], indent=2))
+        return 0
+    if args.command == 'codec':
+        ufo = project.load(ROOT).ufo(args.master)
+        for name in args.glyphs:
+            print(glyph_codec(ufo, name))
+            print()
+        return 0
+    if args.command == 'qa-set':
+        expanded = []
+        for token in args.glyphs:
+            if token == 'a-z':
+                expanded.extend(list('abcdefghijklmnopqrstuvwxyz'))
+            elif token == 'A-Z':
+                expanded.extend(list('ABCDEFGHIJKLMNOPQRSTUVWXYZ'))
+            else:
+                expanded.append(token)
+        rep = qa_glyph_set(expanded, args.master, args.out_dir, ref_font=args.ref_font)
+        print(json.dumps(rep['summary'], indent=2))
         return 0
     return 0
 

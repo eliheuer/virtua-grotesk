@@ -15,6 +15,11 @@ Good evals and tools amplify a strong multimodal model. Bad harnesses micromanag
 - **Optimize for outcome quality, not narrow proxies.** Pure pixel IoU against one reference drawing punishes valid width choices while missing small kinks or bad bevels. Pair structural gates with thickness-field consistency, tail outline error, and visual review.
 - **Make every eval case small, readable, and hand-curated.** Every eval manifest, donor list, and proof sheet must be easy for Eli to open, inspect, prune, and clean up manually.
 - **Match the eval harness to the production harness 1:1.** Measure Neon through the exact Runebender MCP and `agy` setup used for real drafting, not raw GLIF XML editing.
+- **Use the dyadic grid where it helps, without over-constraining curves.** From `https://elih.net/blog/virtua-grotesk/`:
+  - Enforce the **2-unit grid** (`off_2 == 0`) as a hard Tier 0 gate.
+  - Keep the **8-unit grid** as the structural default for new drafts, bevels, and advances, reported as a soft metric (`on_8_pct`) so evals never punish optical 2-unit curve refinements (green Regular Latin itself sits at ~47% on-8).
+  - **No popcount gates**: popcount is descriptive philosophy, not an automated verifier metric.
+  - **Compact donor codec and bounded delta edits**: feed Neon compact `MOVE/LINE/CURVE/CLOSE` donor outlines (`sources/eval_harness.py codec`) and prefer bounded Runebender ops (`transform_points`, `set_point`, `adjust_width`) over rewriting whole outlines during repairs.
 
 ## 2. Current State Audit
 
@@ -87,8 +92,8 @@ Consistent apparent weight and clean outline quality across Latin, Arabic, Hebre
 
 | Tier | Role | Checks |
 | --- | --- | --- |
-| **Tier 0: Hard Gates** | Binary pass/fail (must be 100%) | Master compatibility (contours, points, types, start points, components, anchors); 2-unit grid; zero kinks; zero overlaps; bevel/flat-tip sanity; interpolation safety across `wght` and `opsz`; HarfBuzz shaping and mark clearance (`runebender check-proof` + Fontspector checks). |
-| **Tier 1: Weight & Outline Metrics** | Continuous numeric quality signals | Runebender thickness heatmap stats (p10/median/p90, hotspot/thinspot excursions vs script controls); curve fairness (`fgtools lint-curves` inflections/joins); Arabic join continuity; word-strip color consistency; spacing anomaly score (`runebender spacing-scan`); held-out p95 Hausdorff distance + edge alignment drift. |
+| **Tier 0: Hard Gates** | Binary pass/fail (must be 100%) | Master compatibility (contours, points, types, start points, components, anchors); 2-unit grid (`off_2 == 0`); zero kinks; zero overlaps; zero mixed contour+component glyphs; interpolation safety across `wght` and `opsz`; HarfBuzz shaping and mark clearance (`runebender check-proof` + Fontspector checks). |
+| **Tier 1: Weight & Outline Metrics** | Continuous numeric quality signals | Runebender thickness heatmap stats (p10/median/p90, hotspot/thinspot excursions vs script controls, with small-glyph scaling for superiors/accents); soft dyadic metrics (`on_8_pct`, 8-unit advances); curve fairness (`fgtools lint-curves` inflections/joins); Arabic join continuity; word-strip color consistency; spacing anomaly score (`runebender spacing-scan`); held-out p95 Hausdorff distance + edge alignment drift. |
 | **Tier 2: Calibrated Visual Critic** | Second-agent multimodal review | Structured JSON review of the standardized contact sheet (filled glyph + donors, points/grid, thickness heatmap, word strip at 400/550/700). Calibrated against Eli's past rejections in `fgtools corrections` (target >85% recall on Eli's rejections). |
 | **Tier 3: Human Flywheel** | Eli's review updates the evals | Every manual rejection or fix in Runebender can be saved into the eval suite as a regression case. |
 
@@ -141,6 +146,7 @@ Work through these phases in order on **Regular (14 pt)** first. Every phase has
 - [x] **3.1 Build the thickness-heatmap evaluator**: implemented in [sources/eval_harness.py](sources/eval_harness.py) (`measure_thickness` + `render_contact_sheet`), decoding Runebender's exact Gray thickness palette (`G=190` at 0.80x, `G=125` at 1.00x, `G=94` at 1.20x) into `p10`, `median`, `p90`, `thin_pct`, and `hot_pct`.
 - [x] **3.2 Build the Tier 0 + Tier 1 verifier command**: implemented `verify` in [sources/eval_harness.py](sources/eval_harness.py) (compatibility, 2-unit grid, kinks, contour overlaps, thickness heatmap stats, `lint-curves`, and p95 Hausdorff tail distance).
 - [x] **3.3 Check verifier on Eli's chosen Regular reference glyphs**: verified 0 false positives on all 17 Regular Latin core glyphs (`output/evals/latin-regular-core17.png`), 44/45 on the other green Regular Latin glyphs (`output/evals/latin-regular-heldout-pool.png`, catching `y`), and 1/1 live `agy` smoke test (`output/evals/smoke-F/comparison.png`, Regular `F` from `E`: Tier 0 PASS, IoU `0.929`, thickness median `99.7` vs `99.7` in 47s).
+- [x] **3.4 Run full Regular Latin issue triage**: added `triage` and `codec` commands to [sources/eval_harness.py](sources/eval_harness.py) (with small-glyph scaling, mixed contour+component detection, `on_8_pct` soft dyadic profile, `runebender spacing-scan`, and `runebender compose`). Scanned all 106 Regular Latin contours (`output/evals/triage-regular-latin/triage.md`): caught green regression `y`, mixed contour+component glyphs (`Tbar`, `tbar`, `mu`, `napostrophe`), thin superiors (`zerosuperior` to `ninesuperior`), curve flags (`ae`, `eth`, `oe`), `ordmasculine`/`ordfeminine` scale, `I` spacing, and 36 outdated composites.
 
 ### Phase 4: Curate Regular Eval Suites (Eli Reviewed)
 

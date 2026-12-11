@@ -18,7 +18,7 @@ Every agent tool reads this file. Keep it under 70 lines.
 
 - Read `CONTEXT.md` before editing glyphs. See `EVALS.md` and `.agents/skills/virtua-draft-glyph/SKILL.md` for the eval and new-glyph workflow.
 - The mark color is the state of a glyph. `CONTEXT.md` has the policy of each color.
-- Mark each AI drawing purple (`com.runebender.markLabel` and `public.markColor`). Only Eli marks a contour glyph green. Never change a green contour glyph.
+- Mark each AI drawing purple (`com.runebender.markLabel` and `public.markColor`). Only Eli marks a contour glyph green. Ask Eli before editing a green contour glyph, and mark any edited glyph purple for review.
 - Every master has the same contours, points and components. `.venv/bin/fgtools lint-glifs` checks it.
 - If Runebender has the project open, stage edits with `propose_edits` and do not save.
 - If not, edit the GLIF text in its style: tabs, double quotes. Never call `font.save()`.

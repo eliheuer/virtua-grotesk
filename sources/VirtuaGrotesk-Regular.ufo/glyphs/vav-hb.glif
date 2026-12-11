@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <glyph name="vav-hb" format="2">
 	<unicode hex="05D5"/>
-	<advance width="234"/>
+	<advance width="264"/>
 	<outline>
 		<contour>
-			<point x="88" y="0" type="line"/>
-			<point x="144" y="0" type="line"/>
-			<point x="160" y="16" type="line"/>
-			<point x="160" y="648" type="line"/>
-			<point x="144" y="664" type="line"/>
-			<point x="88" y="664" type="line"/>
-			<point x="72" y="648" type="line"/>
-			<point x="72" y="16" type="line"/>
+			<point x="104" y="0" type="line"/>
+			<point x="160" y="0" type="line"/>
+			<point x="176" y="16" type="line"/>
+			<point x="176" y="648" type="line"/>
+			<point x="160" y="664" type="line"/>
+			<point x="104" y="664" type="line"/>
+			<point x="88" y="648" type="line"/>
+			<point x="88" y="16" type="line"/>
 		</contour>
 	</outline>
 	<anchor name="hbBottom" x="116" y="0"/>

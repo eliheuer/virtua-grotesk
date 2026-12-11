@@ -11,7 +11,9 @@ Follow this workflow when adding missing glyphs (for example `GF_Latin_Plus`) or
 
 - Read `CONTEXT.md` and `EVALS.md`.
 - Use Eli's green Regular Latin core reference glyphs (`H O n o e R G a c f r s t D E B V`) as the visual and numeric anchor (thickness median `96.0`, math axis `y=352`, 16-unit exposed bevels, 8-unit tight-junction flats).
-- Inspect the nearest green donor GLIFs before drafting (for example `t`, `f`, `eight`, `nine`, `o`, `plus`) so curves, flats, and terminals share one construction.
+- Inspect the nearest green donor outlines using the compact codec (`.venv/bin/python sources/eval_harness.py codec <donors> --master Regular`) or Runebender `read_glyph` so curves, flats, and terminals share one construction.
+- For repairing existing glyphs, prefer bounded delta edits (`transform_points`, `set_point`, `adjust_width`) over rewriting whole outlines. Keep the 2-unit grid as a hard gate (`off_2 == 0`) and the 8-unit grid as the structural default (never add popcount checks).
+- Run `.venv/bin/python sources/eval_harness.py triage --master Regular --script Latin` to refresh the ranked issue backlog (`output/evals/triage/triage.md`) before starting a repair batch.
 
 ## 2. Generate and Trace Calibrated 3-Glyph Strips (for New Organic Glyphs)
 
