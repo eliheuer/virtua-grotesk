@@ -2,9 +2,9 @@
 
 This document holds the audit of the current repository, the design for a Bitter Lesson aligned eval and harness system for Gemini Neon + Runebender + `agy`, and the step-by-step checklist to build and run it.
 
-The target is a complete, consistent Latin, Arabic, and Hebrew variable font ready for Google Fonts.
+The target is a complete, consistent Latin, Arabic, Hebrew, and Japanese (Hiragana and Katakana) variable font ready for Google Fonts.
 
-**Execution focus**: Finish **Regular (14 pt)** completely first across Latin, Arabic, and Hebrew. Eli chooses every reference glyph. Once Regular is done and locked green, use Regular as the reference to complete Bold, Thin, Black, and the 144 pt masters.
+**Execution focus**: Finish **Regular (14 pt)** completely first across Latin, Arabic, Hebrew, and Japanese. Eli chooses every reference glyph. Once Regular is done and locked green, use Regular as the reference to complete Bold, Thin, Black, and the 144 pt masters.
 
 ## 1. Design Principle: Respect the Bitter Lesson
 
@@ -143,8 +143,8 @@ Work through these phases in order on **Regular (14 pt)** first. Every phase has
 
 ### Phase 3: Weight Heatmap and Verifier Layer (Regular)
 
-- [x] **3.1 Build the thickness-heatmap evaluator**: implemented in [sources/eval_harness.py](sources/eval_harness.py) (`measure_thickness` + `render_contact_sheet`), decoding Runebender's exact Gray thickness palette (`G=190` at 0.80x, `G=125` at 1.00x, `G=94` at 1.20x) into `p10`, `median`, `p90`, `thin_pct`, and `hot_pct`.
-- [x] **3.2 Build the Tier 0 + Tier 1 verifier command**: implemented `verify` in [sources/eval_harness.py](sources/eval_harness.py) (compatibility, 2-unit grid, kinks, contour overlaps, thickness heatmap stats, `lint-curves`, and p95 Hausdorff tail distance).
+- [x] **3.1 Build the thickness-heatmap evaluator**: implemented in [sources/eval_harness.py](sources/eval_harness.py) (`measure_thickness` + `render_contact_sheet`), consuming Runebender's exact unclamped numeric `stats` from `runebender --json thickness` (skipping PNG encoding when only stats are needed, with Gray-palette fallback for older binaries).
+- [x] **3.2 Build the Tier 0 + Tier 1 verifier command**: implemented `verify` in [sources/eval_harness.py](sources/eval_harness.py) (all-8-master structural compatibility, 2-unit grid, kinks, contour overlaps, exact thickness stats, micro-line trace stub check `< 6u`, Kana em-box bounds, zero-delta Bold clone check, `lint-curves`, and p95 Hausdorff tail distance).
 - [x] **3.3 Check verifier on Eli's chosen Regular reference glyphs**: verified 0 false positives on all 17 Regular Latin core glyphs (`output/evals/latin-regular-core17.png`), 44/45 on the other green Regular Latin glyphs (`output/evals/latin-regular-heldout-pool.png`, catching `y`), and 1/1 live `agy` smoke test (`output/evals/smoke-F/comparison.png`, Regular `F` from `E`: Tier 0 PASS, IoU `0.929`, thickness median `99.7` vs `99.7` in 47s).
 - [x] **3.4 Run full Regular Latin issue triage**: added `triage` and `codec` commands to [sources/eval_harness.py](sources/eval_harness.py) (with small-glyph scaling, mixed contour+component detection, `on_8_pct` soft dyadic profile, `runebender spacing-scan`, and `runebender compose`). Scanned all 106 Regular Latin contours (`output/evals/triage-regular-latin/triage.md`): caught green regression `y`, mixed contour+component glyphs (`Tbar`, `tbar`, `mu`, `napostrophe`), thin superiors (`zerosuperior` to `ninesuperior`), curve flags (`ae`, `eth`, `oe`), `ordmasculine`/`ordfeminine` scale, `I` spacing, and 36 outdated composites.
 
@@ -153,6 +153,7 @@ Work through these phases in order on **Regular (14 pt)** first. Every phase has
 - [x] **4.1 Draft Suite 1 (Regular Latin Relatives) and Suite 2 (Regular Latin Git Repair)**: saved 12 relative cases + 8 verified real Git-history repair cases + spacing controls in [sources/held-out-glyphs.toml](sources/held-out-glyphs.toml) (ready for Eli to prune as we go).
 - [x] **4.2 Verify baseline deltas on Suite 2 (Regular Latin Git Repair)**: all 8 cases (`d`, `b`, `M`, `W`, `X`, `v`, `w`, `a`) confirmed to have real historical outline defects (IoU `0.555` to `0.883`, p95 Hausdorff `12.4` to `41.1`).
 - [x] **4.3 Validate new-glyph bootstrap workflow on `GF_Latin_Plus`**: generated calibrated 3-glyph strips with Nano Banana (`image-generator`) from Eli's 17 Regular Latin core glyphs, traced with `runebender trace --mode strip` (`img2bez`), refitted onto the 8-unit dyadic grid, verified with thickness heatmaps and independent second-agent review, and added `pi`, `infinity`, `partialdiff`, and `integral` as purple drafts across all 8 masters (`make build` and `make proofs` clean).
+- [x] **4.4 Validate Japanese Kana harness pass (174 basic Hiragana + Katakana)**: calibrated Regular Japanese (`88`u, small Kana `0.88x`) from IBM Plex Sans JP (OFL), added Japanese rules to [CONTEXT.md](CONTEXT.md) and [SKILL.md](.agents/skills/virtua-draft-glyph/SKILL.md), fixed script classification, vacuous single-master compatibility, em-box bounds, micro-stub detection, tighter weight thresholds (`hot >= 35%`, `thin >= 30%`), and `--script Japanese` triage in [sources/eval_harness.py](sources/eval_harness.py), and recorded a curated Kana review subset in [sources/held-out-glyphs.toml](sources/held-out-glyphs.toml). Key takeaway: algorithmic translation gets rectilinear Katakana close to Virtua's chamfered aesthetic, while curved Hiragana loops and componentized dakuten/handakuten need deliberate Virtua bevel construction and manual Regular approval before Bold transfer.
 - [ ] **4.3 Draft Suite 3 (Regular Shaping and Composites)** as a `runebender check-proof` JSON manifest covering Regular Latin diacritics, Hebrew nikud, and Arabic joins/vowels/ligatures.
 - [ ] **4.4 Draft Suite 4 (Regular Spacing and Kerning)** with held-out Regular word lists scored by `runebender spacing-scan` and word proofs.
 - [ ] **4.5 Eli manual review and cleanup of Regular eval suites**: Eli reviews every case in Suites 1 to 4 and drops any weak or ambiguous case.

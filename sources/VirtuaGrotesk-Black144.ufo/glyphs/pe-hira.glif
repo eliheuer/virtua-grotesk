@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glyph name="pe-hira" format="2">
+	<unicode hex="307A"/>
+	<advance width="1024"/>
+	<outline>
+		<contour>
+			<point x="74" y="276" type="line"/>
+			<point x="110" y="228" type="line"/>
+			<point x="130" y="228" type="line"/>
+			<point x="370" y="524" type="line" smooth="yes"/>
+			<point x="404" y="566"/>
+			<point x="422" y="572"/>
+			<point x="466" y="524" type="curve" smooth="yes"/>
+			<point x="910" y="44" type="line"/>
+			<point x="930" y="44" type="line"/>
+			<point x="966" y="92" type="line"/>
+			<point x="966" y="116" type="line"/>
+			<point x="522" y="594" type="line" smooth="yes"/>
+			<point x="490" y="628"/>
+			<point x="454" y="650"/>
+			<point x="414" y="650" type="curve" smooth="yes"/>
+			<point x="374" y="650"/>
+			<point x="342" y="628"/>
+			<point x="306" y="584" type="curve" smooth="yes"/>
+			<point x="74" y="300" type="line"/>
+		</contour>
+		<contour>
+			<point x="676" y="686" type="curve" smooth="yes"/>
+			<point x="676" y="608"/>
+			<point x="728" y="554"/>
+			<point x="810" y="554" type="curve" smooth="yes"/>
+			<point x="892" y="554"/>
+			<point x="946" y="608"/>
+			<point x="946" y="686" type="curve" smooth="yes"/>
+			<point x="946" y="764"/>
+			<point x="892" y="818"/>
+			<point x="810" y="818" type="curve" smooth="yes"/>
+			<point x="728" y="818"/>
+			<point x="676" y="764"/>
+		</contour>
+		<contour>
+			<point x="744" y="678" type="curve" smooth="yes"/>
+			<point x="744" y="694" type="line" smooth="yes"/>
+			<point x="744" y="730"/>
+			<point x="766" y="752"/>
+			<point x="810" y="752" type="curve" smooth="yes"/>
+			<point x="854" y="752"/>
+			<point x="878" y="728"/>
+			<point x="878" y="694" type="curve" smooth="yes"/>
+			<point x="878" y="678" type="line" smooth="yes"/>
+			<point x="878" y="642"/>
+			<point x="854" y="620"/>
+			<point x="810" y="620" type="curve" smooth="yes"/>
+			<point x="766" y="620"/>
+			<point x="744" y="642"/>
+		</contour>
+	</outline>
+	<lib>
+		<dict>
+			<key>com.runebender.markLabel</key>
+			<string>purple</string>
+			<key>public.markColor</key>
+			<string>0.54,0.44,0.88,1</string>
+		</dict>
+	</lib>
+</glyph>

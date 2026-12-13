@@ -101,6 +101,12 @@ label = "Hebrew and Latin height"
 scripts = ["Latin", "Hebrew"]
 text = "Virtua שלום Grotesk עולם xHx"
 
+# Japanese Kana height and gray density beside Latin capitals and lowercase.
+[sample.japanese-latin-height]
+label = "Japanese Kana and Latin height"
+scripts = ["Latin", "Japanese"]
+text = "Virtua あいうえお Grotesk アイウエオ xHx"
+
 # All Hanukkah texts as one text page, with and without vowel points.
 [text.hanukkah]
 label = "Hanukkah blessings and prayer"

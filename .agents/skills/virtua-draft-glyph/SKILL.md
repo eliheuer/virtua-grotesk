@@ -55,3 +55,9 @@ runebender --json trace output/evals/gen-<glyph>.png \
 3. Run `.venv/bin/fgtools lint-glifs`.
 4. Send the rendered PNGs, thickness heatmap, JSON metrics, and GLIFs to an independent second-agent reviewer (`research` subagent) to return `pass` or `fault` with exact coordinates. Fix real faults and re-verify before handoff.
 5. Run `make build`, `make status`, and `make proofs NO_BUILD=1`. Verify `http://127.0.0.1:8770/` and report every remaining visible note to Eli (a pass is not approval).
+
+## 5. Japanese Hiragana and Katakana Extension Rules
+
+- Anchor structure and proportions to `reference-fonts/ibmplexsansjp/IBMPlexSansJP-Regular.ttf` scaled to 1024 UPM, and match Virtua's Latin Regular core (`H O n o`, thickness `96`) at a Kana target thickness of **`88` units** (`168` in Bold) so dense multi-stroke Kana match Latin optical color.
+- Use `1024` em-square advance width, vertical core span `y = -32..800` centered at `y = 384`, `16`-unit 45-degree chamfers on exposed straight corners, `8`-unit flats at tight junctions and curve landings, and flat terminals without calligraphic flares.
+- Use `sources/eval_harness.py verify H O n o <kana-glyphs> --masters Regular` (which automatically calibrates Japanese Kana against `88` units and checks full-width `1024` advance, 2-unit grid, zero kinks, and zero overlaps) plus mixed `HOno あいうえお アイウエオ` visual proofs before handoff.

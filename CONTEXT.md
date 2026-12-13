@@ -248,6 +248,38 @@ stroke_limit = 180
   - In في preserve the middle shelf and initial feh’s counter and crown at native scale.
   - Proof في, فِي, فيه and لفي at every weight, with and without marks.
 
+## Japanese (Hiragana and Katakana)
+
+```toml
+[targets.Regular.Japanese]
+vertical_stem = [80, 96]
+horizontal_stroke = [80, 96]
+stroke_limit = 160
+
+[targets.Bold.Japanese]
+vertical_stem = [152, 184]
+horizontal_stroke = [144, 176]
+stroke_limit = 260
+
+[thickness.Regular]
+Latin = 96
+Japanese = 88
+
+[thickness.Bold]
+Latin = 192
+Japanese = 168
+```
+
+- Use **IBM Plex Sans JP** as the primary structural and proportion reference (with **M PLUS 1** as secondary geometric reference), translated into Virtua Grotesk's dyadic grid, stroke weight, flat terminals, and 45-degree bevels.
+- Em-square advance width is `1024` units (`2^10`) for full-width Hiragana and Katakana, with horizontal side margins of `64` to `128` units on the 8-unit grid.
+- Vertical alignment box: core Kana body spans `y = -32` to `y = 800` (outer optical range `-64` to `832`), centered vertically at `y = 384` (the midpoint of Virtua's `768` cap height) so mixed Latin + Kana text sits optically level.
+- Stroke weight: Kana strokes run ~8–10% lighter than Latin stems (`88` units in Regular vs `96` Latin; `168` units in Bold vs `192` Latin) so dense 3–4 stroke characters match Latin's optical gray density.
+- Corners, terminals, and bevels: strip calligraphic brush flares and flicks; use `16`-unit 45-degree chamfers on exposed straight Katakana and Hiragana corners, `8`-unit bevels/flats at tight interior junctions and curve landings, and flat stroke terminals (`16`-unit or perpendicular cuts, never acute points).
+- Loops and bowls (such as `あ`, `お`, `の`, `ぬ`, `め`, `む`) keep open counters with axis-aligned extrema on the 8-unit structural grid (2-unit subgrid only for fine optical corrections).
+- Start contours leftmost (breaking ties at lowest point), with zero overlapping contours and identical point structure across masters.
+- Small Kana (`asmall-hira` through `kesmall-kata`) scale to ~78% body height and ~85% stroke weight, bottom-aligned to the Kana baseline (`y = -32`).
+- Dakuten (`voiced-kana`, U+309B) and handakuten (`semivoiced-kana`, U+309C) follow Virtua's beveled stroke and ring geometry and are reused across voiced/semi-voiced Kana.
+
 ## Glyph decisions
 
 - Thin medial heh (ـهـ) follows Regular’s vertical upper-counter wall and level joining stroke. Inspect the bowl-to-connector bend in the filled glyph.
@@ -355,6 +387,8 @@ tiktoksans = "TikTok Sans for text proportions."
 familjengrotesk = "Familjen Grotesk for bowls and joins."
 strichpunktsans = "Strichpunkt Sans for grotesque letterforms."
 ibmplexsans = "IBM Plex Sans for comparison with its Hebrew and Arabic companions."
+ibmplexsansjp = "IBM Plex Sans JP as the primary structural and proportion reference for Japanese Hiragana and Katakana."
+mplus1 = "M PLUS 1 as a secondary geometric Japanese Gothic reference."
 geist = "A geometric Latin sans for interfaces, with weights 100 to 900 and an italic."
 ```
 

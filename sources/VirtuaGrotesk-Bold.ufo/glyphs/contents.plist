@@ -318,6 +318,10 @@
 	<string>Z_dotaccent.glif</string>
 	<key>a</key>
 	<string>a.glif</string>
+	<key>a-hira</key>
+	<string>a-hira.glif</string>
+	<key>a-kata</key>
+	<string>a-kata.glif</string>
 	<key>a.bold</key>
 	<string>a.bold.glif</string>
 	<key>aacute</key>
@@ -410,6 +414,10 @@
 	<string>asciicircum.glif</string>
 	<key>asciitilde</key>
 	<string>asciitilde.glif</string>
+	<key>asmall-hira</key>
+	<string>asmall-hira.glif</string>
+	<key>asmall-kata</key>
+	<string>asmall-kata.glif</string>
 	<key>asterisk</key>
 	<string>asterisk.glif</string>
 	<key>asterisk-ar</key>
@@ -422,10 +430,18 @@
 	<string>ayin-hb.glif</string>
 	<key>b</key>
 	<string>b.glif</string>
+	<key>ba-hira</key>
+	<string>ba-hira.glif</string>
+	<key>ba-kata</key>
+	<string>ba-kata.glif</string>
 	<key>backslash</key>
 	<string>backslash.glif</string>
 	<key>bar</key>
 	<string>bar.glif</string>
+	<key>be-hira</key>
+	<string>be-hira.glif</string>
+	<key>be-kata</key>
+	<string>be-kata.glif</string>
 	<key>beeh-ar</key>
 	<string>beeh-ar.glif</string>
 	<key>beeh-ar.fina</key>
@@ -456,6 +472,14 @@
 	<string>bet-hb.glif</string>
 	<key>betdagesh-hb</key>
 	<string>betdagesh-hb.glif</string>
+	<key>bi-hira</key>
+	<string>bi-hira.glif</string>
+	<key>bi-kata</key>
+	<string>bi-kata.glif</string>
+	<key>bo-hira</key>
+	<string>bo-hira.glif</string>
+	<key>bo-kata</key>
+	<string>bo-kata.glif</string>
 	<key>braceleft</key>
 	<string>braceleft.glif</string>
 	<key>braceright</key>
@@ -470,6 +494,10 @@
 	<string>brevecomb.glif</string>
 	<key>brokenbar</key>
 	<string>brokenbar.glif</string>
+	<key>bu-hira</key>
+	<string>bu-hira.glif</string>
+	<key>bu-kata</key>
+	<string>bu-kata.glif</string>
 	<key>bullet</key>
 	<string>bullet.glif</string>
 	<key>c</key>
@@ -518,6 +546,10 @@
 	<string>currency.glif</string>
 	<key>d</key>
 	<string>d.glif</string>
+	<key>da-hira</key>
+	<string>da-hira.glif</string>
+	<key>da-kata</key>
+	<string>da-kata.glif</string>
 	<key>dad-ar</key>
 	<string>dad-ar.glif</string>
 	<key>dad-ar.fina</key>
@@ -550,16 +582,28 @@
 	<string>ddal-ar.glif</string>
 	<key>ddal-ar.fina</key>
 	<string>ddal-ar.fina.glif</string>
+	<key>de-hira</key>
+	<string>de-hira.glif</string>
+	<key>de-kata</key>
+	<string>de-kata.glif</string>
 	<key>decimalseparator-ar</key>
 	<string>decimalseparator-ar.glif</string>
 	<key>degree</key>
 	<string>degree.glif</string>
+	<key>di-hira</key>
+	<string>di-hira.glif</string>
+	<key>di-kata</key>
+	<string>di-kata.glif</string>
 	<key>dieresis</key>
 	<string>dieresis.glif</string>
 	<key>dieresiscomb</key>
 	<string>dieresiscomb.glif</string>
 	<key>divide</key>
 	<string>divide.glif</string>
+	<key>do-hira</key>
+	<string>do-hira.glif</string>
+	<key>do-kata</key>
+	<string>do-kata.glif</string>
 	<key>dollar</key>
 	<string>dollar.glif</string>
 	<key>dotabove-ar</key>
@@ -578,8 +622,16 @@
 	<string>dottedCircle.glif</string>
 	<key>doublestroke-ar</key>
 	<string>doublestroke-ar.glif</string>
+	<key>du-hira</key>
+	<string>du-hira.glif</string>
+	<key>du-kata</key>
+	<string>du-kata.glif</string>
 	<key>e</key>
 	<string>e.glif</string>
+	<key>e-hira</key>
+	<string>e-hira.glif</string>
+	<key>e-kata</key>
+	<string>e-kata.glif</string>
 	<key>eacute</key>
 	<string>eacute.glif</string>
 	<key>ebreve</key>
@@ -618,6 +670,10 @@
 	<string>eogonek.glif</string>
 	<key>equal</key>
 	<string>equal.glif</string>
+	<key>esmall-hira</key>
+	<string>esmall-hira.glif</string>
+	<key>esmall-kata</key>
+	<string>esmall-kata.glif</string>
 	<key>eth</key>
 	<string>eth.glif</string>
 	<key>etilde</key>
@@ -718,12 +774,18 @@
 	<string>four_tf.glif</string>
 	<key>fourFarsi-ar</key>
 	<string>fourFarsi-ar.glif</string>
+	<key>fourFarsi-ar.urdu</key>
+	<string>fourF_arsi-ar.urdu.glif</string>
 	<key>foursuperior</key>
 	<string>foursuperior.glif</string>
 	<key>fullStop-ar</key>
 	<string>fullStop-ar.glif</string>
 	<key>g</key>
 	<string>g.glif</string>
+	<key>ga-hira</key>
+	<string>ga-hira.glif</string>
+	<key>ga-kata</key>
+	<string>ga-kata.glif</string>
 	<key>gaf-ar</key>
 	<string>gaf-ar.glif</string>
 	<key>gaf-ar.fina</key>
@@ -746,6 +808,10 @@
 	<string>gcommaaccent.glif</string>
 	<key>gdotaccent</key>
 	<string>gdotaccent.glif</string>
+	<key>ge-hira</key>
+	<string>ge-hira.glif</string>
+	<key>ge-kata</key>
+	<string>ge-kata.glif</string>
 	<key>geresh-hb</key>
 	<string>geresh-hb.glif</string>
 	<key>germandbls</key>
@@ -760,10 +826,18 @@
 	<string>ghain-ar.init.glif</string>
 	<key>ghain-ar.medi</key>
 	<string>ghain-ar.medi.glif</string>
+	<key>gi-hira</key>
+	<string>gi-hira.glif</string>
+	<key>gi-kata</key>
+	<string>gi-kata.glif</string>
 	<key>gimel-hb</key>
 	<string>gimel-hb.glif</string>
 	<key>gimeldagesh-hb</key>
 	<string>gimeldagesh-hb.glif</string>
+	<key>go-hira</key>
+	<string>go-hira.glif</string>
+	<key>go-kata</key>
+	<string>go-kata.glif</string>
 	<key>grave</key>
 	<string>grave.glif</string>
 	<key>gravecomb</key>
@@ -772,6 +846,10 @@
 	<string>greater.glif</string>
 	<key>greaterequal</key>
 	<string>greaterequal.glif</string>
+	<key>gu-hira</key>
+	<string>gu-hira.glif</string>
+	<key>gu-kata</key>
+	<string>gu-kata.glif</string>
 	<key>guillemetleft</key>
 	<string>guillemetleft.glif</string>
 	<key>guillemetright</key>
@@ -782,6 +860,10 @@
 	<string>guilsinglright.glif</string>
 	<key>h</key>
 	<string>h.glif</string>
+	<key>ha-hira</key>
+	<string>ha-hira.glif</string>
+	<key>ha-kata</key>
+	<string>ha-kata.glif</string>
 	<key>hah-ar</key>
 	<string>hah-ar.glif</string>
 	<key>hah-ar.fina</key>
@@ -824,6 +906,10 @@
 	<string>hcircumflex.glif</string>
 	<key>he-hb</key>
 	<string>he-hb.glif</string>
+	<key>he-hira</key>
+	<string>he-hira.glif</string>
+	<key>he-kata</key>
+	<string>he-kata.glif</string>
 	<key>hedagesh-hb</key>
 	<string>hedagesh-hb.glif</string>
 	<key>heh-ar</key>
@@ -858,14 +944,32 @@
 	<string>hehGoalHamzaabove-ar.init.glif</string>
 	<key>hehGoalHamzaabove-ar.medi</key>
 	<string>hehGoalHamzaabove-ar.medi.glif</string>
+	<key>hehgoal-ar.fina</key>
+	<string>hehgoal-ar.fina001.glif</string>
+	<key>hehgoal-ar.init</key>
+	<string>hehgoal-ar.init001.glif</string>
+	<key>hehgoal-ar.medi</key>
+	<string>hehgoal-ar.medi001.glif</string>
 	<key>het-hb</key>
 	<string>het-hb.glif</string>
+	<key>hi-hira</key>
+	<string>hi-hira.glif</string>
+	<key>hi-kata</key>
+	<string>hi-kata.glif</string>
 	<key>hiriq-hb</key>
 	<string>hiriq-hb.glif</string>
+	<key>ho-hira</key>
+	<string>ho-hira.glif</string>
+	<key>ho-kata</key>
+	<string>ho-kata.glif</string>
 	<key>holam-hb</key>
 	<string>holam-hb.glif</string>
 	<key>holamhaser-hb</key>
 	<string>holamhaser-hb.glif</string>
+	<key>hu-hira</key>
+	<string>hu-hira.glif</string>
+	<key>hu-kata</key>
+	<string>hu-kata.glif</string>
 	<key>hungarumlaut</key>
 	<string>hungarumlaut.glif</string>
 	<key>hungarumlautcomb</key>
@@ -874,6 +978,10 @@
 	<string>hyphen.glif</string>
 	<key>i</key>
 	<string>i.glif</string>
+	<key>i-hira</key>
+	<string>i-hira.glif</string>
+	<key>i-kata</key>
+	<string>i-kata.glif</string>
 	<key>iacute</key>
 	<string>iacute.glif</string>
 	<key>ibreve</key>
@@ -882,6 +990,8 @@
 	<string>icircumflex.glif</string>
 	<key>idieresis</key>
 	<string>idieresis.glif</string>
+	<key>idotaccent</key>
+	<string>idotaccent.glif</string>
 	<key>idotless</key>
 	<string>idotless.glif</string>
 	<key>igrave</key>
@@ -898,6 +1008,10 @@
 	<string>invertedDamma-ar.glif</string>
 	<key>iogonek</key>
 	<string>iogonek.glif</string>
+	<key>ismall-hira</key>
+	<string>ismall-hira.glif</string>
+	<key>ismall-kata</key>
+	<string>ismall-kata.glif</string>
 	<key>itilde</key>
 	<string>itilde.glif</string>
 	<key>j</key>
@@ -920,6 +1034,10 @@
 	<string>jeh-ar.fina.glif</string>
 	<key>k</key>
 	<string>k.glif</string>
+	<key>ka-hira</key>
+	<string>ka-hira.glif</string>
+	<key>ka-kata</key>
+	<string>ka-kata.glif</string>
 	<key>kaf-ar</key>
 	<string>kaf-ar.glif</string>
 	<key>kaf-ar.fina</key>
@@ -934,6 +1052,8 @@
 	<string>kafdagesh-hb.glif</string>
 	<key>kashida-ar</key>
 	<string>kashida-ar.glif</string>
+	<key>kasmall-kata</key>
+	<string>kasmall-kata.glif</string>
 	<key>kasra-ar</key>
 	<string>kasra-ar.glif</string>
 	<key>kasratan-ar</key>
@@ -942,6 +1062,10 @@
 	<string>kcaron.glif</string>
 	<key>kcommaaccent</key>
 	<string>kcommaaccent.glif</string>
+	<key>ke-hira</key>
+	<string>ke-hira.glif</string>
+	<key>ke-kata</key>
+	<string>ke-kata.glif</string>
 	<key>keheh-ar</key>
 	<string>keheh-ar.glif</string>
 	<key>keheh-ar.fina</key>
@@ -958,6 +1082,8 @@
 	<string>kehehThreedotsabove-ar.init.glif</string>
 	<key>kehehThreedotsabove-ar.medi</key>
 	<string>kehehThreedotsabove-ar.medi.glif</string>
+	<key>kesmall-kata</key>
+	<string>kesmall-kata.glif</string>
 	<key>kgreenlandic</key>
 	<string>kgreenlandic.glif</string>
 	<key>khah-ar</key>
@@ -968,6 +1094,18 @@
 	<string>khah-ar.init.glif</string>
 	<key>khah-ar.medi</key>
 	<string>khah-ar.medi.glif</string>
+	<key>ki-hira</key>
+	<string>ki-hira.glif</string>
+	<key>ki-kata</key>
+	<string>ki-kata.glif</string>
+	<key>ko-hira</key>
+	<string>ko-hira.glif</string>
+	<key>ko-kata</key>
+	<string>ko-kata.glif</string>
+	<key>ku-hira</key>
+	<string>ku-hira.glif</string>
+	<key>ku-kata</key>
+	<string>ku-kata.glif</string>
 	<key>l</key>
 	<string>l.glif</string>
 	<key>lacute</key>
@@ -1022,6 +1160,10 @@
 	<string>lslash.glif</string>
 	<key>m</key>
 	<string>m.glif</string>
+	<key>ma-hira</key>
+	<string>ma-hira.glif</string>
+	<key>ma-kata</key>
+	<string>ma-kata.glif</string>
 	<key>macron</key>
 	<string>macron.glif</string>
 	<key>macronbelowcomb</key>
@@ -1032,6 +1174,10 @@
 	<string>madda-ar.glif</string>
 	<key>maqaf-hb</key>
 	<string>maqaf-hb.glif</string>
+	<key>me-hira</key>
+	<string>me-hira.glif</string>
+	<key>me-kata</key>
+	<string>me-kata.glif</string>
 	<key>meem-ar</key>
 	<string>meem-ar.glif</string>
 	<key>meem-ar.fina</key>
@@ -1044,16 +1190,36 @@
 	<string>mem-hb.glif</string>
 	<key>memdagesh-hb</key>
 	<string>memdagesh-hb.glif</string>
+	<key>mi-hira</key>
+	<string>mi-hira.glif</string>
+	<key>mi-kata</key>
+	<string>mi-kata.glif</string>
 	<key>miniKeheh-ar</key>
 	<string>miniK_eheh-ar.glif</string>
 	<key>minus</key>
 	<string>minus.glif</string>
+	<key>mo-hira</key>
+	<string>mo-hira.glif</string>
+	<key>mo-kata</key>
+	<string>mo-kata.glif</string>
 	<key>mu</key>
 	<string>mu.glif</string>
+	<key>mu-hira</key>
+	<string>mu-hira.glif</string>
+	<key>mu-kata</key>
+	<string>mu-kata.glif</string>
 	<key>multiply</key>
 	<string>multiply.glif</string>
 	<key>n</key>
 	<string>n.glif</string>
+	<key>n-hira</key>
+	<string>n-hira.glif</string>
+	<key>n-kata</key>
+	<string>n-kata.glif</string>
+	<key>na-hira</key>
+	<string>na-hira.glif</string>
+	<key>na-kata</key>
+	<string>na-kata.glif</string>
 	<key>nacute</key>
 	<string>nacute.glif</string>
 	<key>napostrophe</key>
@@ -1062,6 +1228,14 @@
 	<string>ncaron.glif</string>
 	<key>ncommaaccent</key>
 	<string>ncommaaccent.glif</string>
+	<key>ne-hira</key>
+	<string>ne-hira.glif</string>
+	<key>ne-kata</key>
+	<string>ne-kata.glif</string>
+	<key>ni-hira</key>
+	<string>ni-hira.glif</string>
+	<key>ni-kata</key>
+	<string>ni-kata.glif</string>
 	<key>nine</key>
 	<string>nine.glif</string>
 	<key>nine-ar</key>
@@ -1072,6 +1246,10 @@
 	<string>nineFarsi-ar.glif</string>
 	<key>ninesuperior</key>
 	<string>ninesuperior.glif</string>
+	<key>no-hira</key>
+	<string>no-hira.glif</string>
+	<key>no-kata</key>
+	<string>no-kata.glif</string>
 	<key>noon-ar</key>
 	<string>noon-ar.glif</string>
 	<key>noon-ar.fina</key>
@@ -1094,6 +1272,10 @@
 	<string>notequal.glif</string>
 	<key>ntilde</key>
 	<string>ntilde.glif</string>
+	<key>nu-hira</key>
+	<string>nu-hira.glif</string>
+	<key>nu-kata</key>
+	<string>nu-kata.glif</string>
 	<key>numbersign</key>
 	<string>numbersign.glif</string>
 	<key>nun-hb</key>
@@ -1102,6 +1284,10 @@
 	<string>nundagesh-hb.glif</string>
 	<key>o</key>
 	<string>o.glif</string>
+	<key>o-hira</key>
+	<string>o-hira.glif</string>
+	<key>o-kata</key>
+	<string>o-kata.glif</string>
 	<key>oacute</key>
 	<string>oacute.glif</string>
 	<key>obreve</key>
@@ -1140,10 +1326,18 @@
 	<string>oslash.glif</string>
 	<key>oslashacute</key>
 	<string>oslashacute.glif</string>
+	<key>osmall-hira</key>
+	<string>osmall-hira.glif</string>
+	<key>osmall-kata</key>
+	<string>osmall-kata.glif</string>
 	<key>otilde</key>
 	<string>otilde.glif</string>
 	<key>p</key>
 	<string>p.glif</string>
+	<key>pa-hira</key>
+	<string>pa-hira.glif</string>
+	<key>pa-kata</key>
+	<string>pa-kata.glif</string>
 	<key>paragraph</key>
 	<string>paragraph.glif</string>
 	<key>parenleft</key>
@@ -1160,6 +1354,10 @@
 	<string>patah-hb.glif</string>
 	<key>pe-hb</key>
 	<string>pe-hb.glif</string>
+	<key>pe-hira</key>
+	<string>pe-hira.glif</string>
+	<key>pe-kata</key>
+	<string>pe-kata.glif</string>
 	<key>pedagesh-hb</key>
 	<string>pedagesh-hb.glif</string>
 	<key>peh-ar</key>
@@ -1186,10 +1384,24 @@
 	<string>periodcentered.loclCAT.case.glif</string>
 	<key>pi</key>
 	<string>pi.glif</string>
+	<key>pi-hira</key>
+	<string>pi-hira.glif</string>
+	<key>pi-kata</key>
+	<string>pi-kata.glif</string>
 	<key>plus</key>
 	<string>plus.glif</string>
 	<key>plusminus</key>
 	<string>plusminus.glif</string>
+	<key>po-hira</key>
+	<string>po-hira.glif</string>
+	<key>po-kata</key>
+	<string>po-kata.glif</string>
+	<key>prolonged-kana</key>
+	<string>prolonged-kana.glif</string>
+	<key>pu-hira</key>
+	<string>pu-hira.glif</string>
+	<key>pu-kata</key>
+	<string>pu-kata.glif</string>
 	<key>q</key>
 	<string>q.glif</string>
 	<key>qaf-ar</key>
@@ -1258,12 +1470,20 @@
 	<string>quotesingle.glif</string>
 	<key>r</key>
 	<string>r.glif</string>
+	<key>ra-hira</key>
+	<string>ra-hira.glif</string>
+	<key>ra-kata</key>
+	<string>ra-kata.glif</string>
 	<key>racute</key>
 	<string>racute.glif</string>
 	<key>rcaron</key>
 	<string>rcaron.glif</string>
 	<key>rcedilla</key>
 	<string>rcedilla.glif</string>
+	<key>re-hira</key>
+	<string>re-hira.glif</string>
+	<key>re-kata</key>
+	<string>re-kata.glif</string>
 	<key>registered</key>
 	<string>registered.glif</string>
 	<key>reh-ar</key>
@@ -1274,18 +1494,34 @@
 	<string>resh-hb.glif</string>
 	<key>reshdagesh-hb</key>
 	<string>reshdagesh-hb.glif</string>
+	<key>ri-hira</key>
+	<string>ri-hira.glif</string>
+	<key>ri-kata</key>
+	<string>ri-kata.glif</string>
 	<key>ring</key>
 	<string>ring.glif</string>
 	<key>ring-ar</key>
 	<string>ring-ar.glif</string>
 	<key>ringcomb</key>
 	<string>ringcomb.glif</string>
+	<key>ro-hira</key>
+	<string>ro-hira.glif</string>
+	<key>ro-kata</key>
+	<string>ro-kata.glif</string>
 	<key>rreh-ar</key>
 	<string>rreh-ar.glif</string>
 	<key>rreh-ar.fina</key>
 	<string>rreh-ar.fina.glif</string>
+	<key>ru-hira</key>
+	<string>ru-hira.glif</string>
+	<key>ru-kata</key>
+	<string>ru-kata.glif</string>
 	<key>s</key>
 	<string>s.glif</string>
+	<key>sa-hira</key>
+	<string>sa-hira.glif</string>
+	<key>sa-kata</key>
+	<string>sa-kata.glif</string>
 	<key>sacute</key>
 	<string>sacute.glif</string>
 	<key>sad-ar</key>
@@ -1308,6 +1544,10 @@
 	<string>scircumflex.glif</string>
 	<key>scommaaccent</key>
 	<string>scommaaccent.glif</string>
+	<key>se-hira</key>
+	<string>se-hira.glif</string>
+	<key>se-kata</key>
+	<string>se-kata.glif</string>
 	<key>section</key>
 	<string>section.glif</string>
 	<key>seen-ar</key>
@@ -1332,6 +1572,8 @@
 	<string>semicolon.glif</string>
 	<key>semicolon-ar</key>
 	<string>semicolon-ar.glif</string>
+	<key>semivoiced-kana</key>
+	<string>semivoiced-kana.glif</string>
 	<key>seven</key>
 	<string>seven.glif</string>
 	<key>seven-ar</key>
@@ -1340,6 +1582,8 @@
 	<string>seven_tf.glif</string>
 	<key>sevenFarsi-ar</key>
 	<string>sevenFarsi-ar.glif</string>
+	<key>sevenFarsi-ar.urdu</key>
+	<string>sevenF_arsi-ar.urdu.glif</string>
 	<key>sevensuperior</key>
 	<string>sevensuperior.glif</string>
 	<key>shadda-ar</key>
@@ -1384,6 +1628,10 @@
 	<string>shinshindot-hb.glif</string>
 	<key>shinsindot-hb</key>
 	<string>shinsindot-hb.glif</string>
+	<key>si-hira</key>
+	<string>si-hira.glif</string>
+	<key>si-kata</key>
+	<string>si-kata.glif</string>
 	<key>sindot-hb</key>
 	<string>sindot-hb.glif</string>
 	<key>six</key>
@@ -1412,6 +1660,10 @@
 	<string>smallHighThreeDots-ar.glif</string>
 	<key>smallHighZain-ar</key>
 	<string>smallHighZain-ar.glif</string>
+	<key>so-hira</key>
+	<string>so-hira.glif</string>
+	<key>so-kata</key>
+	<string>so-kata.glif</string>
 	<key>softhyphen</key>
 	<string>softhyphen.glif</string>
 	<key>space</key>
@@ -1422,10 +1674,18 @@
 	<string>strokeshortcomb.glif</string>
 	<key>strokeshortcomb.narrow</key>
 	<string>strokeshortcomb.narrow.glif</string>
+	<key>su-hira</key>
+	<string>su-hira.glif</string>
+	<key>su-kata</key>
+	<string>su-kata.glif</string>
 	<key>sukun-ar</key>
 	<string>sukun-ar.glif</string>
 	<key>t</key>
 	<string>t.glif</string>
+	<key>ta-hira</key>
+	<string>ta-hira.glif</string>
+	<key>ta-kata</key>
+	<string>ta-kata.glif</string>
 	<key>tah-ar</key>
 	<string>tah-ar.glif</string>
 	<key>tah-ar.fina</key>
@@ -1454,6 +1714,10 @@
 	<string>tcheh-ar.medi.glif</string>
 	<key>tcommaaccent</key>
 	<string>tcommaaccent.glif</string>
+	<key>te-hira</key>
+	<string>te-hira.glif</string>
+	<key>te-kata</key>
+	<string>te-kata.glif</string>
 	<key>teh-ar</key>
 	<string>teh-ar.glif</string>
 	<key>teh-ar.fina</key>
@@ -1534,10 +1798,18 @@
 	<string>threedotsupcenter-ar.glif</string>
 	<key>threesuperior</key>
 	<string>threesuperior.glif</string>
+	<key>ti-hira</key>
+	<string>ti-hira.glif</string>
+	<key>ti-kata</key>
+	<string>ti-kata.glif</string>
 	<key>tilde</key>
 	<string>tilde.glif</string>
 	<key>tildecomb</key>
 	<string>tildecomb.glif</string>
+	<key>to-hira</key>
+	<string>to-hira.glif</string>
+	<key>to-kata</key>
+	<string>to-kata.glif</string>
 	<key>trademark</key>
 	<string>trademark.glif</string>
 	<key>tsadi-hb</key>
@@ -1562,6 +1834,14 @@
 	<string>tteheh-ar.init.glif</string>
 	<key>tteheh-ar.medi</key>
 	<string>tteheh-ar.medi.glif</string>
+	<key>tu-hira</key>
+	<string>tu-hira.glif</string>
+	<key>tu-kata</key>
+	<string>tu-kata.glif</string>
+	<key>tusmall-hira</key>
+	<string>tusmall-hira.glif</string>
+	<key>tusmall-kata</key>
+	<string>tusmall-kata.glif</string>
 	<key>two</key>
 	<string>two.glif</string>
 	<key>two-ar</key>
@@ -1582,6 +1862,10 @@
 	<string>twosuperior.glif</string>
 	<key>u</key>
 	<string>u.glif</string>
+	<key>u-hira</key>
+	<string>u-hira.glif</string>
+	<key>u-kata</key>
+	<string>u-kata.glif</string>
 	<key>uacute</key>
 	<string>uacute.glif</string>
 	<key>ubreve</key>
@@ -1698,6 +1982,8 @@
 	<string>uni2029.glif</string>
 	<key>uni20B9</key>
 	<string>uni20B9.glif</string>
+	<key>uni30FB</key>
+	<string>uni30F_B_.glif</string>
 	<key>uniF000</key>
 	<string>uniF000.glif</string>
 	<key>uniFB1D</key>
@@ -1738,6 +2024,10 @@
 	<string>uogonek.glif</string>
 	<key>uring</key>
 	<string>uring.glif</string>
+	<key>usmall-hira</key>
+	<string>usmall-hira.glif</string>
+	<key>usmall-kata</key>
+	<string>usmall-kata.glif</string>
 	<key>utilde</key>
 	<string>utilde.glif</string>
 	<key>v</key>
@@ -1760,12 +2050,26 @@
 	<string>veh-ar.init.glif</string>
 	<key>veh-ar.medi</key>
 	<string>veh-ar.medi.glif</string>
+	<key>voiced-kana</key>
+	<string>voiced-kana.glif</string>
+	<key>vu-hira</key>
+	<string>vu-hira.glif</string>
+	<key>vu-kata</key>
+	<string>vu-kata.glif</string>
 	<key>w</key>
 	<string>w.glif</string>
+	<key>wa-hira</key>
+	<string>wa-hira.glif</string>
+	<key>wa-kata</key>
+	<string>wa-kata.glif</string>
 	<key>wacute</key>
 	<string>wacute.glif</string>
 	<key>wasla-ar</key>
 	<string>wasla-ar.glif</string>
+	<key>wasmall-hira</key>
+	<string>wasmall-hira.glif</string>
+	<key>wasmall-kata</key>
+	<string>wasmall-kata.glif</string>
 	<key>waw-ar</key>
 	<string>waw-ar.glif</string>
 	<key>waw-ar.fina</key>
@@ -1778,14 +2082,34 @@
 	<string>wcircumflex.glif</string>
 	<key>wdieresis</key>
 	<string>wdieresis.glif</string>
+	<key>we-hira</key>
+	<string>we-hira.glif</string>
+	<key>we-kata</key>
+	<string>we-kata.glif</string>
 	<key>wgrave</key>
 	<string>wgrave.glif</string>
+	<key>wi-hira</key>
+	<string>wi-hira.glif</string>
+	<key>wi-kata</key>
+	<string>wi-kata.glif</string>
+	<key>wo-hira</key>
+	<string>wo-hira.glif</string>
+	<key>wo-kata</key>
+	<string>wo-kata.glif</string>
 	<key>x</key>
 	<string>x.glif</string>
 	<key>y</key>
 	<string>y.glif</string>
+	<key>ya-hira</key>
+	<string>ya-hira.glif</string>
+	<key>ya-kata</key>
+	<string>ya-kata.glif</string>
 	<key>yacute</key>
 	<string>yacute.glif</string>
+	<key>yasmall-hira</key>
+	<string>yasmall-hira.glif</string>
+	<key>yasmall-kata</key>
+	<string>yasmall-kata.glif</string>
 	<key>ycircumflex</key>
 	<string>ycircumflex.glif</string>
 	<key>ydieresis</key>
@@ -1804,6 +2128,12 @@
 	<string>yehBarree-ar.glif</string>
 	<key>yehBarree-ar.fina</key>
 	<string>yehBarree-ar.fina.glif</string>
+	<key>yehFarsi-ar.fina</key>
+	<string>yehF_arsi-ar.fina.glif</string>
+	<key>yehFarsi-ar.init</key>
+	<string>yehF_arsi-ar.init.glif</string>
+	<key>yehFarsi-ar.medi</key>
+	<string>yehF_arsi-ar.medi.glif</string>
 	<key>yehHamzaabove-ar</key>
 	<string>yehH_amzaabove-ar.glif</string>
 	<key>yehHamzaabove-ar.fina</key>
@@ -1812,10 +2142,16 @@
 	<string>yehH_amzaabove-ar.init.glif</string>
 	<key>yehHamzaabove-ar.medi</key>
 	<string>yehH_amzaabove-ar.medi.glif</string>
+	<key>yehbarree-ar.fina</key>
+	<string>yehbarree-ar.fina001.glif</string>
 	<key>yen</key>
 	<string>yen.glif</string>
 	<key>ygrave</key>
 	<string>ygrave.glif</string>
+	<key>yo-hira</key>
+	<string>yo-hira.glif</string>
+	<key>yo-kata</key>
+	<string>yo-kata.glif</string>
 	<key>yod-hb</key>
 	<string>yod-hb.glif</string>
 	<key>yoddagesh-hb</key>
@@ -1824,8 +2160,24 @@
 	<string>yodtriangle-hb.glif</string>
 	<key>yodyod-hb</key>
 	<string>yodyod-hb.glif</string>
+	<key>yosmall-hira</key>
+	<string>yosmall-hira.glif</string>
+	<key>yosmall-kata</key>
+	<string>yosmall-kata.glif</string>
+	<key>yu-hira</key>
+	<string>yu-hira.glif</string>
+	<key>yu-kata</key>
+	<string>yu-kata.glif</string>
+	<key>yusmall-hira</key>
+	<string>yusmall-hira.glif</string>
+	<key>yusmall-kata</key>
+	<string>yusmall-kata.glif</string>
 	<key>z</key>
 	<string>z.glif</string>
+	<key>za-hira</key>
+	<string>za-hira.glif</string>
+	<key>za-kata</key>
+	<string>za-kata.glif</string>
 	<key>zacute</key>
 	<string>zacute.glif</string>
 	<key>zah-ar</key>
@@ -1848,6 +2200,10 @@
 	<string>zcaron.glif</string>
 	<key>zdotaccent</key>
 	<string>zdotaccent.glif</string>
+	<key>ze-hira</key>
+	<string>ze-hira.glif</string>
+	<key>ze-kata</key>
+	<string>ze-kata.glif</string>
 	<key>zero</key>
 	<string>zero.glif</string>
 	<key>zero-ar</key>
@@ -1858,5 +2214,17 @@
 	<string>zeroFarsi-ar.glif</string>
 	<key>zerosuperior</key>
 	<string>zerosuperior.glif</string>
+	<key>zi-hira</key>
+	<string>zi-hira.glif</string>
+	<key>zi-kata</key>
+	<string>zi-kata.glif</string>
+	<key>zo-hira</key>
+	<string>zo-hira.glif</string>
+	<key>zo-kata</key>
+	<string>zo-kata.glif</string>
+	<key>zu-hira</key>
+	<string>zu-hira.glif</string>
+	<key>zu-kata</key>
+	<string>zu-kata.glif</string>
 </dict>
 </plist>

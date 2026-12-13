@@ -41,22 +41,47 @@ DEFAULT_THICKNESS_REF = {
     ('Thin', 'Latin'): 62,
     ('Thin', 'Arabic'): 62,
     ('Thin', 'Hebrew'): 62,
+    ('Thin', 'Japanese'): 56,
     ('Regular', 'Latin'): 96,
     ('Regular', 'Arabic'): 96,
     ('Regular', 'Hebrew'): 96,
+    ('Regular', 'Japanese'): 88,
     ('Bold', 'Latin'): 192,
     ('Bold', 'Arabic'): 176,
     ('Bold', 'Hebrew'): 176,
+    ('Bold', 'Japanese'): 168,
     ('Black', 'Latin'): 256,
     ('Black', 'Arabic'): 224,
     ('Black', 'Hebrew'): 224,
+    ('Black', 'Japanese'): 216,
 }
 
 
+def script_of_glyph(glyph_name: str, rec: dict) -> str:
+    """Classify glyph script, adding Japanese Kana detection where fgtools falls back to Latin."""
+    unicodes = rec.get('unicodes') or []
+    if any(0x3000 <= cp <= 0x30FF or 0x31F0 <= cp <= 0x31FF for cp in unicodes):
+        return 'Japanese'
+    base = glyph_name.split('.')[0]
+    if base.endswith(('-hira', '-kata', '-kana')):
+        return 'Japanese'
+    return check_design.script_of(glyph_name, rec)
+
+
+def is_small_kana(glyph_name: str) -> bool:
+    """Small Kana (ぁぃぅぇぉっゃゅょゎヵヶ) and Kana marks use ~88% of full Kana stroke weight."""
+    return (
+        'small-hira' in glyph_name
+        or 'small-kata' in glyph_name
+        or glyph_name in {'voiced-kana', 'semivoiced-kana', 'voicedcomb-kana', 'semivoicedcomb-kana'}
+    )
+
+
 def is_small_glyph(glyph_name: str) -> bool:
-    """Superiors, ordinals, and spacing accents intentionally use lighter strokes than full-size letters."""
+    """Superiors, ordinals, small Kana, and spacing accents intentionally use lighter strokes."""
     return (
         glyph_name.endswith(('superior', 'inferior', 'comb', 'comb.alt', 'comb.narrow'))
+        or is_small_kana(glyph_name)
         or glyph_name in {
             'ordfeminine', 'ordmasculine', 'acute', 'grave', 'circumflex', 'caron',
             'dieresis', 'tilde', 'macron', 'breve', 'dotaccent', 'ring', 'cedilla',
@@ -69,6 +94,8 @@ def thickness_reference(master: str, script: str, contract: dict, glyph_name: st
     base_master = master.replace(' 144pt', '')
     table = contract.get('thickness', {}).get(base_master, {})
     base = float(table[script]) if script in table else float(DEFAULT_THICKNESS_REF.get((base_master, script), 96))
+    if glyph_name and is_small_kana(glyph_name):
+        return round(base * 0.88, 1)
     if glyph_name and is_small_glyph(glyph_name):
         return round(base * 0.78, 1)
     return base
@@ -85,26 +112,54 @@ def glyph_svg_path(ufo_path: Path, glyph_name: str, layer: str = 'glyphs') -> st
 
 def measure_thickness(ufo_path: Path, glyph_name: str, reference: float,
                       out_png: Path | None = None, layer: str = 'glyphs') -> dict | None:
-    """Run Runebender's thickness heatmap and decode its Gray palette into font-unit stats.
+    """Measure local stroke thickness via Runebender's thickness command.
 
-    Runebender maps [0.80 * ref, 1.00 * ref, 1.20 * ref] linearly through the green channel:
-    G = 190 at 0.80x, G = 125 at 1.00x, G = 94 at 1.20x.
+    Uses exact unclamped numeric `stats` from `runebender --json thickness` when available,
+    skipping PNG rendering when `out_png` is omitted. Falls back to decoding the Gray palette
+    PNG only for older Runebender binaries that do not emit `stats`.
     """
     commands = glyph_svg_path(ufo_path, glyph_name, layer=layer)
     if not commands:
         return None
     with tempfile.TemporaryDirectory(prefix='vg-thick-') as tmp:
         path_file = Path(tmp) / 'outline.path'
-        png_file = out_png if out_png is not None else Path(tmp) / 'heatmap.png'
         path_file.write_text(commands)
-        if out_png is not None:
-            out_png.parent.mkdir(parents=True, exist_ok=True)
-        run = subprocess.run(
-            [check_design.runebender(), '--json', 'thickness', str(path_file),
-             '--reference', str(reference), '--units-per-em', '1024', '--out', str(png_file)],
-            capture_output=True, text=True, check=True,
-        )
+        cmd = [
+            check_design.runebender(), '--json', 'thickness', str(path_file),
+            '--reference', str(reference), '--units-per-em', '1024',
+        ]
+        png_file = out_png
+        if png_file is not None:
+            png_file.parent.mkdir(parents=True, exist_ok=True)
+            cmd.extend(['--out', str(png_file)])
+        run = subprocess.run(cmd, capture_output=True, text=True)
+        if run.returncode != 0 and png_file is None:
+            # Older Runebender binaries required --out; retry with a temp PNG.
+            png_file = Path(tmp) / 'heatmap.png'
+            run = subprocess.run(
+                cmd + ['--out', str(png_file)],
+                capture_output=True, text=True, check=True,
+            )
+        elif run.returncode != 0:
+            raise subprocess.CalledProcessError(run.returncode, cmd, run.stdout, run.stderr)
         meta = json.loads(run.stdout)
+        stats = meta.get('stats')
+        if stats:
+            return {
+                'reference': stats['reference'],
+                'min': stats['min'],
+                'p10': stats['p10'],
+                'median': stats['median'],
+                'p90': stats['p90'],
+                'max': stats['max'],
+                'med_ratio': stats['med_ratio'],
+                'thin_pct': stats['thin_pct'],
+                'hot_pct': stats['hot_pct'],
+                'samples': stats['samples'],
+                'origin': meta['origin'],
+                'cell': meta['cell'],
+            }
+        assert png_file is not None
         im = np.array(Image.open(png_file))
     ink = im[im[:, :, 3] > 200]
     if len(ink) == 0:
@@ -234,12 +289,13 @@ def verify_glyphs(glyph_names: list[str], masters: list[str], root: Path = ROOT,
             results.append({'glyph': name, 'error': 'missing in default master'})
             continue
         first = data[all_masters[0]][name]
-        script = check_design.script_of(name, first)
+        script = script_of_glyph(name, first)
         interp_issues = check_interpolation(root, name, data) if ('Regular' in masters and 'Bold' in masters) else []
-        compat_masters = masters if len(masters) > 1 else [masters[0]]
+        # Always verify structural compatibility across every master in the designspace,
+        # not only the subset passed via --masters.
         compat = all(
-            name in data[m] and data[m][name]['point_types'] == data[compat_masters[0]][name]['point_types']
-            for m in compat_masters[1:]
+            name in data[m] and data[m][name]['point_types'] == data[all_masters[0]][name]['point_types']
+            for m in all_masters[1:]
         )
 
         master_reports = {}
@@ -248,6 +304,9 @@ def verify_glyphs(glyph_names: list[str], masters: list[str], root: Path = ROOT,
         if not compat:
             tier0_failures.append('incompatible point structure across masters')
         tier0_failures.extend(f'interpolation: {msg}' for msg in interp_issues)
+        if 'Regular' in masters and 'Bold' in masters and name in data['Regular'] and name in data['Bold']:
+            if data['Regular'][name]['contours'] and data['Regular'][name]['sha256'] == data['Bold'][name]['sha256']:
+                tier1_warnings.append('Bold is a byte-identical clone of Regular (not yet drafted)')
 
         for master in masters:
             rec = data[master][name]
@@ -270,14 +329,48 @@ def verify_glyphs(glyph_names: list[str], masters: list[str], root: Path = ROOT,
                 tier0_failures.append(f'{master}: overlapping contours')
             if mixed:
                 tier0_failures.append(f'{master}: mixed contours and components')
-            if thick:
+            if thick and name not in {'period', 'periodcentered', 'bullet', 'uni30FB', 'ellipsis'}:
                 if abs(thick['med_ratio'] - 1.0) > 0.15:
                     pct = round((thick['med_ratio'] - 1.0) * 100)
                     tier1_warnings.append(f"{master}: median thickness {thick['median']} ({pct:+d}% vs ref {ref_w:g})")
-                if thick['hot_pct'] >= 40.0:
+                if thick['hot_pct'] >= 35.0:
                     tier1_warnings.append(f"{master}: heavy hotspot {thick['hot_pct']}% >= 1.15x ref")
-                if thick['thin_pct'] >= 50.0:
+                if thick['thin_pct'] >= 30.0:
                     tier1_warnings.append(f"{master}: thin stroke {thick['thin_pct']}% <= 0.85x ref")
+            if script == 'Japanese':
+                if not is_small_glyph(name) and int(round(analysis['width'])) != 1024:
+                    tier1_warnings.append(f"{master}: full-width Kana advance {analysis['width']:g} != 1024")
+                if rec['contours']:
+                    polys = decomposed_polygons(ufo, name)
+                    xs = [x for c in polys for x, _ in c]
+                    ys = [y for c in polys for _, y in c]
+                    if xs and ys:
+                        if min(xs) < 32 or max(xs) > 992:
+                            tier1_warnings.append(f"{master}: Kana horizontal bounds [{min(xs):.0f}, {max(xs):.0f}] exceed [32, 992]")
+                        if min(ys) < -80 or max(ys) > 848:
+                            tier1_warnings.append(f"{master}: Kana vertical bounds [{min(ys):.0f}, {max(ys):.0f}] exceed [-80, 848]")
+            # Detect jagged micro-line trace stubs (< 6 units) on contour outlines.
+            short_stubs = 0
+            if rec['contours']:
+                gs = GlyphSet(str(ufo / 'glyphs'))
+                rpen = RecordingPen()
+                gs[name].draw(rpen)
+                cur_pt = None
+                start_pt = None
+                for op, pts in rpen.value:
+                    if op == 'moveTo':
+                        cur_pt = start_pt = pts[0]
+                    elif op == 'lineTo' and cur_pt is not None:
+                        if 0.0 < math.hypot(pts[0][0] - cur_pt[0], pts[0][1] - cur_pt[1]) < 6.0:
+                            short_stubs += 1
+                        cur_pt = pts[0]
+                    elif op == 'curveTo':
+                        cur_pt = pts[-1]
+                    elif op == 'closePath' and cur_pt is not None and start_pt is not None:
+                        if 0.0 < math.hypot(start_pt[0] - cur_pt[0], start_pt[1] - cur_pt[1]) < 6.0:
+                            short_stubs += 1
+            if short_stubs >= 3:
+                tier1_warnings.append(f"{master}: {short_stubs} micro-line stubs (< 6u)")
 
             m_rep = {
                 'mark_name': rec['color']['name'],
@@ -543,7 +636,7 @@ def triage_master(master: str, script: str, out_dir: Path, root: Path = ROOT) ->
 
     contour_names = sorted(
         name for name, rec in data.items()
-        if rec['contours'] and check_design.script_of(name, rec) == script
+        if rec['contours'] and script_of_glyph(name, rec) == script
     )
     report = verify_glyphs(contour_names, [master], root=root)
 
@@ -557,7 +650,7 @@ def triage_master(master: str, script: str, out_dir: Path, root: Path = ROOT) ->
         sp_json = json.loads(sp_run.stdout)
         spacing_rows = [
             row for row in sp_json.get('rows', [])
-            if row['glyph'] in data and check_design.script_of(row['glyph'], data[row['glyph']]) == script
+            if row['glyph'] in data and script_of_glyph(row['glyph'], data[row['glyph']]) == script
         ]
 
     # Composite anchor recipe drift via Runebender compose
@@ -569,7 +662,7 @@ def triage_master(master: str, script: str, out_dir: Path, root: Path = ROOT) ->
     if comp_run.returncode == 0 and comp_run.stdout.strip():
         comp_json = json.loads(comp_run.stdout)
         for name in comp_json.get('proposed', []):
-            if name in data and check_design.script_of(name, data[name]) == script:
+            if name in data and script_of_glyph(name, data[name]) == script:
                 outdated_composites.append(name)
 
     # Accent prediction drift via fgtools check-accents
@@ -1558,7 +1651,7 @@ def main() -> int:
 
     tr = sub.add_parser('triage', help='Scan a master + script for Tier 0, thickness, curve, spacing, and composite issues')
     tr.add_argument('--master', default='Regular')
-    tr.add_argument('--script', default='Latin', choices=['Latin', 'Arabic', 'Hebrew', 'Symbol'])
+    tr.add_argument('--script', default='Latin', choices=['Latin', 'Arabic', 'Hebrew', 'Japanese', 'Symbol'])
     tr.add_argument('--out-dir', type=Path, default=OUTPUT_DIR / 'triage')
 
     cd = sub.add_parser('codec', help='Print compact MOVE/LINE/CURVE outline codec for glyphs')

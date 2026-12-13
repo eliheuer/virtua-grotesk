@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glyph name="ha-hira" format="2">
+	<unicode hex="306F"/>
+	<advance width="1024"/>
+	<outline>
+		<contour>
+			<point x="384" y="536" type="line"/>
+			<point x="394" y="534" type="line" smooth="yes"/>
+			<point x="482" y="516"/>
+			<point x="580" y="528"/>
+			<point x="680" y="528" type="curve"/>
+			<point x="688" y="520" type="line"/>
+			<point x="688" y="286" type="line"/>
+			<point x="680" y="282" type="line"/>
+			<point x="646" y="290"/>
+			<point x="612" y="296"/>
+			<point x="580" y="296" type="curve" smooth="yes"/>
+			<point x="462" y="296"/>
+			<point x="394" y="230"/>
+			<point x="394" y="132" type="curve" smooth="yes"/>
+			<point x="394" y="34"/>
+			<point x="466" y="-30"/>
+			<point x="580" y="-30" type="curve" smooth="yes"/>
+			<point x="704" y="-30"/>
+			<point x="768" y="26"/>
+			<point x="768" y="126" type="curve" smooth="yes"/>
+			<point x="768" y="152" type="line"/>
+			<point x="774" y="156" type="line"/>
+			<point x="826" y="128"/>
+			<point x="880" y="108"/>
+			<point x="916" y="54" type="curve" smooth="yes"/>
+			<point x="920" y="48" type="line"/>
+			<point x="928" y="56" type="line"/>
+			<point x="968" y="112" type="line"/>
+			<point x="964" y="118" type="line" smooth="yes"/>
+			<point x="916" y="190"/>
+			<point x="838" y="216"/>
+			<point x="774" y="244" type="curve"/>
+			<point x="768" y="256" type="line"/>
+			<point x="768" y="520" type="line"/>
+			<point x="774" y="528" type="line"/>
+			<point x="820" y="530"/>
+			<point x="870" y="534"/>
+			<point x="934" y="536" type="curve"/>
+			<point x="936" y="616" type="line"/>
+			<point x="928" y="618" type="line"/>
+			<point x="882" y="612"/>
+			<point x="832" y="610"/>
+			<point x="776" y="608" type="curve"/>
+			<point x="768" y="616" type="line"/>
+			<point x="768" y="792" type="line"/>
+			<point x="752" y="808" type="line"/>
+			<point x="704" y="808" type="line"/>
+			<point x="688" y="792" type="line"/>
+			<point x="688" y="616" type="line"/>
+			<point x="680" y="608" type="line"/>
+			<point x="574" y="608"/>
+			<point x="480" y="600"/>
+			<point x="396" y="614" type="curve" smooth="yes"/>
+			<point x="384" y="616" type="line"/>
+		</contour>
+		<contour>
+			<point x="136" y="302" type="curve" smooth="yes"/>
+			<point x="136" y="202"/>
+			<point x="148" y="92"/>
+			<point x="170" y="-24" type="curve"/>
+			<point x="168" y="-32" type="line"/>
+			<point x="256" y="-24" type="line"/>
+			<point x="258" y="-16" type="line"/>
+			<point x="256" y="-4"/>
+			<point x="256" y="4"/>
+			<point x="256" y="12" type="curve" smooth="yes"/>
+			<point x="256" y="16"/>
+			<point x="256" y="24"/>
+			<point x="258" y="36" type="curve" smooth="yes"/>
+			<point x="270" y="108"/>
+			<point x="324" y="162"/>
+			<point x="350" y="294" type="curve" smooth="yes"/>
+			<point x="352" y="304" type="line"/>
+			<point x="280" y="336" type="line"/>
+			<point x="280" y="328" type="line"/>
+			<point x="250" y="260"/>
+			<point x="234" y="208"/>
+			<point x="224" y="156" type="curve"/>
+			<point x="220" y="196"/>
+			<point x="220" y="244"/>
+			<point x="220" y="302" type="curve" smooth="yes"/>
+			<point x="220" y="450"/>
+			<point x="236" y="624"/>
+			<point x="274" y="786" type="curve"/>
+			<point x="272" y="792" type="line"/>
+			<point x="192" y="808" type="line"/>
+			<point x="190" y="800" type="line" smooth="yes"/>
+			<point x="146" y="628"/>
+			<point x="136" y="460"/>
+		</contour>
+		<contour>
+			<point x="474" y="132" type="curve" smooth="yes"/>
+			<point x="474" y="186"/>
+			<point x="510" y="218"/>
+			<point x="578" y="218" type="curve" smooth="yes"/>
+			<point x="612" y="218"/>
+			<point x="646" y="212"/>
+			<point x="680" y="200" type="curve"/>
+			<point x="688" y="190" type="line"/>
+			<point x="688" y="134" type="line" smooth="yes"/>
+			<point x="688" y="74"/>
+			<point x="656" y="48"/>
+			<point x="580" y="48" type="curve" smooth="yes"/>
+			<point x="512" y="48"/>
+			<point x="474" y="78"/>
+		</contour>
+	</outline>
+	<lib>
+		<dict>
+			<key>com.runebender.markLabel</key>
+			<string>purple</string>
+			<key>public.markColor</key>
+			<string>0.54,0.44,0.88,1</string>
+		</dict>
+	</lib>
+</glyph>

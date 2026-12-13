@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glyph name="ni-kata" format="2">
+	<unicode hex="30CB"/>
+	<advance width="1024"/>
+	<outline>
+		<contour>
+			<point x="88" y="88" type="line"/>
+			<point x="104" y="72" type="line"/>
+			<point x="920" y="72" type="line"/>
+			<point x="936" y="88" type="line"/>
+			<point x="936" y="136" type="line"/>
+			<point x="920" y="152" type="line"/>
+			<point x="104" y="152" type="line"/>
+			<point x="88" y="136" type="line"/>
+		</contour>
+		<contour>
+			<point x="160" y="640" type="line"/>
+			<point x="176" y="624" type="line"/>
+			<point x="848" y="624" type="line"/>
+			<point x="864" y="640" type="line"/>
+			<point x="864" y="688" type="line"/>
+			<point x="848" y="704" type="line"/>
+			<point x="176" y="704" type="line"/>
+			<point x="160" y="688" type="line"/>
+		</contour>
+	</outline>
+	<lib>
+		<dict>
+			<key>com.runebender.markLabel</key>
+			<string>purple</string>
+			<key>public.markColor</key>
+			<string>0.54,0.44,0.88,1</string>
+		</dict>
+	</lib>
+</glyph>

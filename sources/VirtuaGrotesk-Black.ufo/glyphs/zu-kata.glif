@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glyph name="zu-kata" format="2">
+	<unicode hex="30BA"/>
+	<advance width="1024"/>
+	<outline>
+		<contour>
+			<point x="78" y="8" type="line"/>
+			<point x="102" y="-38" type="line"/>
+			<point x="126" y="-46" type="line"/>
+			<point x="280" y="18"/>
+			<point x="408" y="100"/>
+			<point x="510" y="204" type="curve"/>
+			<point x="520" y="206" type="line"/>
+			<point x="618" y="136"/>
+			<point x="714" y="56"/>
+			<point x="808" y="-38" type="curve"/>
+			<point x="830" y="-36" type="line"/>
+			<point x="862" y="0" type="line"/>
+			<point x="860" y="24" type="line"/>
+			<point x="768" y="116"/>
+			<point x="672" y="196"/>
+			<point x="574" y="266" type="curve"/>
+			<point x="572" y="278" type="line"/>
+			<point x="644" y="370"/>
+			<point x="692" y="470"/>
+			<point x="716" y="576" type="curve" smooth="yes"/>
+			<point x="724" y="612"/>
+			<point x="728" y="638"/>
+			<point x="730" y="666" type="curve"/>
+			<point x="714" y="680" type="line"/>
+			<point x="160" y="680" type="line"/>
+			<point x="144" y="664" type="line"/>
+			<point x="144" y="616" type="line"/>
+			<point x="160" y="600" type="line"/>
+			<point x="630" y="600" type="line"/>
+			<point x="636" y="592" type="line"/>
+			<point x="578" y="350"/>
+			<point x="384" y="148"/>
+			<point x="88" y="30" type="curve"/>
+		</contour>
+		<contour>
+			<point x="718" y="740" type="line"/>
+			<point x="748" y="690"/>
+			<point x="774" y="640"/>
+			<point x="798" y="590" type="curve"/>
+			<point x="818" y="582" type="line"/>
+			<point x="850" y="596" type="line"/>
+			<point x="860" y="616" type="line"/>
+			<point x="842" y="658"/>
+			<point x="816" y="708"/>
+			<point x="782" y="766" type="curve"/>
+			<point x="758" y="776" type="line"/>
+			<point x="724" y="760" type="line"/>
+		</contour>
+		<contour>
+			<point x="826" y="784" type="line"/>
+			<point x="854" y="742"/>
+			<point x="880" y="692"/>
+			<point x="906" y="636" type="curve"/>
+			<point x="928" y="626" type="line"/>
+			<point x="960" y="642" type="line"/>
+			<point x="968" y="662" type="line"/>
+			<point x="946" y="714"/>
+			<point x="920" y="762"/>
+			<point x="888" y="812" type="curve"/>
+			<point x="864" y="818" type="line"/>
+			<point x="832" y="804" type="line"/>
+		</contour>
+	</outline>
+	<lib>
+		<dict>
+			<key>com.runebender.markLabel</key>
+			<string>purple</string>
+			<key>public.markColor</key>
+			<string>0.54,0.44,0.88,1</string>
+		</dict>
+	</lib>
+</glyph>

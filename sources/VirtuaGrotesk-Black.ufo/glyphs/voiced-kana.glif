@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glyph name="voiced-kana" format="2">
+	<unicode hex="309B"/>
+	<advance width="1024"/>
+	<outline>
+		<contour>
+			<point x="56" y="752" type="line"/>
+			<point x="58" y="742" type="line"/>
+			<point x="96" y="682"/>
+			<point x="128" y="622"/>
+			<point x="152" y="560" type="curve"/>
+			<point x="152" y="552" type="line"/>
+			<point x="168" y="552" type="line"/>
+			<point x="232" y="584" type="line"/>
+			<point x="226" y="592" type="line" smooth="yes"/>
+			<point x="190" y="640"/>
+			<point x="158" y="694"/>
+			<point x="130" y="778" type="curve" smooth="yes"/>
+			<point x="128" y="784" type="line"/>
+		</contour>
+		<contour>
+			<point x="168" y="800" type="line"/>
+			<point x="172" y="788" type="line" smooth="yes"/>
+			<point x="190" y="734"/>
+			<point x="252" y="682"/>
+			<point x="270" y="608" type="curve" smooth="yes"/>
+			<point x="272" y="600" type="line"/>
+			<point x="280" y="600" type="line"/>
+			<point x="344" y="632" type="line"/>
+			<point x="340" y="640" type="line" smooth="yes"/>
+			<point x="310" y="700"/>
+			<point x="272" y="752"/>
+			<point x="244" y="822" type="curve" smooth="yes"/>
+			<point x="240" y="832" type="line"/>
+		</contour>
+	</outline>
+	<lib>
+		<dict>
+			<key>com.runebender.markLabel</key>
+			<string>purple</string>
+			<key>public.markColor</key>
+			<string>0.54,0.44,0.88,1</string>
+		</dict>
+	</lib>
+</glyph>

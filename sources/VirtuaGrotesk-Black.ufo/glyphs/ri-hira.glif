@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glyph name="ri-hira" format="2">
+	<unicode hex="308A"/>
+	<advance width="1024"/>
+	<outline>
+		<contour>
+			<point x="208" y="266" type="curve"/>
+			<point x="216" y="264" type="line"/>
+			<point x="296" y="266" type="line"/>
+			<point x="294" y="358"/>
+			<point x="298" y="398"/>
+			<point x="308" y="436" type="curve" smooth="yes"/>
+			<point x="354" y="610"/>
+			<point x="450" y="700"/>
+			<point x="576" y="700" type="curve" smooth="yes"/>
+			<point x="684" y="700"/>
+			<point x="752" y="608"/>
+			<point x="752" y="448" type="curve" smooth="yes"/>
+			<point x="752" y="206"/>
+			<point x="624" y="96"/>
+			<point x="348" y="50" type="curve" smooth="yes"/>
+			<point x="336" y="48" type="line"/>
+			<point x="360" y="-40" type="line"/>
+			<point x="366" y="-36" type="line"/>
+			<point x="684" y="-2"/>
+			<point x="840" y="160"/>
+			<point x="840" y="454" type="curve" smooth="yes"/>
+			<point x="840" y="654"/>
+			<point x="736" y="782"/>
+			<point x="586" y="782" type="curve" smooth="yes"/>
+			<point x="468" y="782"/>
+			<point x="366" y="716"/>
+			<point x="318" y="598" type="curve" smooth="yes"/>
+			<point x="314" y="588"/>
+			<point x="312" y="584"/>
+			<point x="306" y="572" type="curve"/>
+			<point x="314" y="666"/>
+			<point x="322" y="748"/>
+			<point x="330" y="816" type="curve"/>
+			<point x="328" y="824" type="line"/>
+			<point x="242" y="822" type="line"/>
+			<point x="224" y="618"/>
+			<point x="212" y="434"/>
+		</contour>
+	</outline>
+	<lib>
+		<dict>
+			<key>com.runebender.markLabel</key>
+			<string>purple</string>
+			<key>public.markColor</key>
+			<string>0.54,0.44,0.88,1</string>
+		</dict>
+	</lib>
+</glyph>

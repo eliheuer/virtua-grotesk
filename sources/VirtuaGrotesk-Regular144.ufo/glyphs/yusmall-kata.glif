@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<glyph name="yusmall-kata" format="2">
+	<unicode hex="30E5"/>
+	<advance width="1024"/>
+	<outline>
+		<contour>
+			<point x="152" y="32" type="line"/>
+			<point x="168" y="16" type="line"/>
+			<point x="856" y="16" type="line"/>
+			<point x="872" y="32" type="line"/>
+			<point x="872" y="80" type="line"/>
+			<point x="856" y="96" type="line"/>
+			<point x="710" y="96" type="line"/>
+			<point x="704" y="104" type="line"/>
+			<point x="728" y="250"/>
+			<point x="740" y="396"/>
+			<point x="744" y="544" type="curve"/>
+			<point x="728" y="560" type="line"/>
+			<point x="248" y="560" type="line"/>
+			<point x="232" y="544" type="line"/>
+			<point x="232" y="504" type="line"/>
+			<point x="248" y="488" type="line"/>
+			<point x="656" y="488" type="line"/>
+			<point x="664" y="480" type="line"/>
+			<point x="658" y="348"/>
+			<point x="646" y="222"/>
+			<point x="626" y="104" type="curve"/>
+			<point x="616" y="96" type="line"/>
+			<point x="168" y="96" type="line"/>
+			<point x="152" y="80" type="line"/>
+		</contour>
+	</outline>
+	<lib>
+		<dict>
+			<key>com.runebender.markLabel</key>
+			<string>purple</string>
+			<key>public.markColor</key>
+			<string>0.54,0.44,0.88,1</string>
+		</dict>
+	</lib>
+</glyph>

@@ -60,3 +60,25 @@ words = [
     "Hamburg", "minimum", "rhythm", "ahead", "which",
     "grotesk", "virtua", "fonts", "vector", "balance",
 ]
+
+# Suite 4 (Experimental): Regular Japanese Kana Review Set
+# Representative rectilinear Katakana, curved Hiragana, dakuten/handakuten, small Kana, and marks.
+# Use with `eval_harness.py verify` and `eval_harness.py triage --script Japanese` to test
+# multi-script em-box bounds, 2D curve thickness, micro-stub detection, and Latin/Kana harmony.
+[japanese_kana]
+master = "Regular"
+thickness_reference = 88.0
+small_kana_scale = 0.88
+advance = 1024
+reference_font = "reference-fonts/ibmplexsansjp/IBMPlexSansJP-Regular.ttf"
+review_glyphs = [
+    "a-hira", "i-hira", "u-hira", "e-hira", "o-hira",
+    "te-hira", "nu-hira", "ga-hira", "asmall-hira",
+    "a-kata", "i-kata", "u-kata", "e-kata", "o-kata",
+    "ha-kata", "ba-kata", "pa-kata", "re-kata", "zo-kata", "uni30FB",
+]
+proof_lines = [
+    "Virtua あいうえお Grotesk アイウエオ xHx",
+    "とうきょうタワーとフォントデザイン・カタカナとひらがな",
+    "パピプペポ バビブベボ ゾジヅ ハレフ テヌガ あおえうい",
+]
