@@ -608,8 +608,6 @@ lookup calt_arabic_above_dots {
 feature liga {
 	lookup LATIN_F_LIGATURES {
 		lookupflag 0;
-		sub f i by fi;
-		sub f l by fl;
 	} LATIN_F_LIGATURES;
 	script DFLT;
 	language dflt;
@@ -620,7 +618,7 @@ feature liga {
 } liga;
 
 # Short bars on narrow letters prevent collisions with following text.
-@LATIN_NARROW_OVERLAY_BASES = [I Iacute Ibreve Icircumflex Idieresis Idotaccent Igrave Imacron Iogonek Itilde dotlessiogonek f fi fl florin i iacute ibreve icircumflex idieresis idotless igrave ij imacron iogonek itilde j jcircumflex jdotless l lacute lcaron lcommaaccent ldot longs r racute rcaron rcedilla t tbar tcaron tcedilla tcommaaccent];
+@LATIN_NARROW_OVERLAY_BASES = [I Iacute Ibreve Icircumflex Idieresis Idotaccent Igrave Imacron Iogonek Itilde dotlessiogonek f florin i iacute ibreve icircumflex idieresis idotless igrave ij imacron iogonek itilde j jcircumflex jdotless l lacute lcaron lcommaaccent ldot longs r racute rcaron rcedilla t tbar tcaron tcedilla tcommaaccent];
 feature ccmp {
 	lookup LATIN_NARROW_OVERLAY {
 		lookupflag UseMarkFilteringSet [strokeshortcomb strokeshortcomb.narrow slashshortcomb slashshortcomb.narrow slashlongcomb slashlongcomb.narrow];
@@ -916,8 +914,6 @@ feature mark {
 	} LATIN_STROKE_BASES;
 	lookup LATIN_STROKE_LIGATURES {
 		lookupflag UseMarkFilteringSet [strokeshortcomb strokeshortcomb.narrow slashshortcomb slashshortcomb.narrow slashlongcomb slashlongcomb.narrow];
-		pos ligature fi <anchor (wght=400:184 wght=700:216) 288> mark @LATIN_STROKE_OVERLAY ligComponent <anchor (wght=400:408 wght=700:488) 288> mark @LATIN_STROKE_OVERLAY;
-		pos ligature fl <anchor (wght=400:184 wght=700:216) 288> mark @LATIN_STROKE_OVERLAY ligComponent <anchor (wght=400:448 wght=700:536) 288> mark @LATIN_STROKE_OVERLAY;
 	} LATIN_STROKE_LIGATURES;
 } mark;
 
