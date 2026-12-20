@@ -1,57 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <glyph name="six.tf" format="2">
-	<advance width="704"/>
+	<advance width="712"/>
 	<outline>
 		<contour>
-			<point x="348" y="-16" type="curve" smooth="yes"/>
-			<point x="532" y="-16"/>
-			<point x="664" y="88"/>
-			<point x="664" y="236" type="curve" smooth="yes"/>
-			<point x="664" y="396"/>
-			<point x="540" y="512"/>
-			<point x="368" y="512" type="curve" smooth="yes"/>
-			<point x="302" y="512"/>
-			<point x="260" y="474"/>
-			<point x="230" y="440" type="curve"/>
-			<point x="222" y="440" type="line"/>
-			<point x="222" y="564"/>
-			<point x="280" y="656"/>
-			<point x="364" y="656" type="curve" smooth="yes"/>
-			<point x="422" y="656"/>
-			<point x="450" y="622"/>
-			<point x="456" y="592" type="curve"/>
-			<point x="472" y="576" type="line"/>
-			<point x="612" y="576" type="line"/>
-			<point x="628" y="592" type="line"/>
-			<point x="628" y="612" type="line"/>
-			<point x="610" y="698"/>
-			<point x="524" y="784"/>
-			<point x="364" y="784" type="curve" smooth="yes"/>
-			<point x="172" y="784"/>
-			<point x="36" y="610"/>
-			<point x="36" y="366" type="curve" smooth="yes"/>
-			<point x="36" y="146"/>
-			<point x="168" y="-16"/>
+			<point x="352" y="-16" type="curve" smooth="yes"/>
+			<point x="536" y="-16"/>
+			<point x="668" y="88"/>
+			<point x="668" y="236" type="curve" smooth="yes"/>
+			<point x="668" y="396"/>
+			<point x="544" y="512"/>
+			<point x="372" y="512" type="curve" smooth="yes"/>
+			<point x="306" y="512"/>
+			<point x="264" y="474"/>
+			<point x="234" y="440" type="curve"/>
+			<point x="226" y="440" type="line"/>
+			<point x="226" y="564"/>
+			<point x="284" y="656"/>
+			<point x="368" y="656" type="curve" smooth="yes"/>
+			<point x="426" y="656"/>
+			<point x="454" y="622"/>
+			<point x="460" y="592" type="curve"/>
+			<point x="476" y="576" type="line"/>
+			<point x="616" y="576" type="line"/>
+			<point x="632" y="592" type="line"/>
+			<point x="632" y="612" type="line"/>
+			<point x="614" y="698"/>
+			<point x="528" y="784"/>
+			<point x="368" y="784" type="curve" smooth="yes"/>
+			<point x="176" y="784"/>
+			<point x="40" y="610"/>
+			<point x="40" y="366" type="curve" smooth="yes"/>
+			<point x="40" y="146"/>
+			<point x="172" y="-16"/>
 		</contour>
 		<contour>
-			<point x="360" y="120" type="curve" smooth="yes"/>
-			<point x="284" y="120"/>
-			<point x="228" y="172"/>
-			<point x="228" y="248" type="curve" smooth="yes"/>
-			<point x="228" y="324"/>
-			<point x="284" y="376"/>
-			<point x="360" y="376" type="curve" smooth="yes"/>
-			<point x="432" y="376"/>
-			<point x="484" y="324"/>
-			<point x="484" y="248" type="curve" smooth="yes"/>
-			<point x="484" y="172"/>
-			<point x="432" y="120"/>
+			<point x="364" y="120" type="curve" smooth="yes"/>
+			<point x="288" y="120"/>
+			<point x="232" y="172"/>
+			<point x="232" y="248" type="curve" smooth="yes"/>
+			<point x="232" y="324"/>
+			<point x="288" y="376"/>
+			<point x="364" y="376" type="curve" smooth="yes"/>
+			<point x="436" y="376"/>
+			<point x="488" y="324"/>
+			<point x="488" y="248" type="curve" smooth="yes"/>
+			<point x="488" y="172"/>
+			<point x="436" y="120"/>
 		</contour>
 	</outline>
 	<lib>
 		<dict>
-			<key>garden.font.calculated</key>
-			<string>b349795b9bd4be901688437fafb79260d881da04</string>
 			<key>com.runebender.markLabel</key>
 			<string>purple</string>
 			<key>public.markColor</key>

@@ -4,30 +4,30 @@
 	<advance width="616"/>
 	<outline>
 		<contour>
-			<point x="80" y="16" type="line"/>
-			<point x="96" y="0" type="line"/>
-			<point x="164" y="0" type="line"/>
-			<point x="180" y="16" type="line"/>
-			<point x="180" y="352" type="line"/>
-			<point x="188" y="360" type="line"/>
-			<point x="512" y="360" type="line"/>
-			<point x="528" y="376" type="line"/>
-			<point x="528" y="440" type="line"/>
-			<point x="512" y="456" type="line"/>
-			<point x="188" y="456" type="line"/>
-			<point x="180" y="464" type="line"/>
-			<point x="180" y="664" type="line"/>
-			<point x="188" y="672" type="line"/>
-			<point x="576" y="672" type="line"/>
-			<point x="592" y="688" type="line"/>
-			<point x="592" y="752" type="line"/>
-			<point x="576" y="768" type="line"/>
-			<point x="96" y="768" type="line"/>
-			<point x="80" y="752" type="line"/>
+			<point x="80" y="18" type="line"/>
+			<point x="98" y="0" type="line"/>
+			<point x="162" y="0" type="line"/>
+			<point x="180" y="18" type="line"/>
+			<point x="180" y="354" type="line"/>
+			<point x="198" y="372" type="line"/>
+			<point x="526" y="372" type="line"/>
+			<point x="544" y="390" type="line"/>
+			<point x="544" y="442" type="line"/>
+			<point x="526" y="460" type="line"/>
+			<point x="198" y="460" type="line"/>
+			<point x="180" y="478" type="line"/>
+			<point x="180" y="654" type="line"/>
+			<point x="198" y="672" type="line"/>
+			<point x="568" y="672" type="line"/>
+			<point x="586" y="690" type="line"/>
+			<point x="586" y="750" type="line"/>
+			<point x="568" y="768" type="line"/>
+			<point x="98" y="768" type="line"/>
+			<point x="80" y="750" type="line"/>
 		</contour>
 	</outline>
-	<anchor name="bottom" x="336" y="0"/>
-	<anchor name="top" x="336" y="768"/>
+	<anchor name="top" x="323" y="770"/>
+	<anchor name="bottom" x="323" y="-1"/>
 	<lib>
 		<dict>
 			<key>com.runebender.markLabel</key>

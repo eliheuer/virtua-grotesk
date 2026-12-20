@@ -1,42 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <glyph name="four.tf" format="2">
-	<advance width="632"/>
+	<advance width="648"/>
 	<outline>
 		<contour>
-			<point x="396" y="0" type="line"/>
-			<point x="464" y="0" type="line"/>
-			<point x="480" y="16" type="line"/>
-			<point x="480" y="166" type="line"/>
-			<point x="488" y="174" type="line"/>
-			<point x="582" y="174" type="line"/>
-			<point x="598" y="190" type="line"/>
-			<point x="598" y="246" type="line"/>
-			<point x="582" y="262" type="line"/>
-			<point x="488" y="262" type="line"/>
-			<point x="480" y="270" type="line"/>
-			<point x="480" y="752" type="line"/>
-			<point x="464" y="768" type="line"/>
-			<point x="400" y="768" type="line"/>
-			<point x="32" y="254" type="line"/>
-			<point x="32" y="190" type="line"/>
-			<point x="48" y="174" type="line"/>
-			<point x="372" y="174" type="line"/>
-			<point x="380" y="166" type="line"/>
-			<point x="380" y="16" type="line"/>
+			<point x="404" y="0" type="line"/>
+			<point x="472" y="0" type="line"/>
+			<point x="488" y="16" type="line"/>
+			<point x="488" y="166" type="line"/>
+			<point x="496" y="174" type="line"/>
+			<point x="590" y="174" type="line"/>
+			<point x="606" y="190" type="line"/>
+			<point x="606" y="246" type="line"/>
+			<point x="590" y="262" type="line"/>
+			<point x="496" y="262" type="line"/>
+			<point x="488" y="270" type="line"/>
+			<point x="488" y="752" type="line"/>
+			<point x="472" y="768" type="line"/>
+			<point x="408" y="768" type="line"/>
+			<point x="40" y="254" type="line"/>
+			<point x="40" y="190" type="line"/>
+			<point x="56" y="174" type="line"/>
+			<point x="380" y="174" type="line"/>
+			<point x="388" y="166" type="line"/>
+			<point x="388" y="16" type="line"/>
 		</contour>
 		<contour>
-			<point x="152" y="262" type="line"/>
-			<point x="152" y="270" type="line"/>
-			<point x="372" y="584" type="line"/>
+			<point x="160" y="262" type="line"/>
+			<point x="160" y="270" type="line"/>
 			<point x="380" y="584" type="line"/>
-			<point x="380" y="270" type="line"/>
-			<point x="372" y="262" type="line"/>
+			<point x="388" y="584" type="line"/>
+			<point x="388" y="270" type="line"/>
+			<point x="380" y="262" type="line"/>
 		</contour>
 	</outline>
 	<lib>
 		<dict>
-			<key>garden.font.calculated</key>
-			<string>499d53e3f867b6908d166db05ddc64faf123a7c3</string>
 			<key>com.runebender.markLabel</key>
 			<string>purple</string>
 			<key>public.markColor</key>

@@ -1,31 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <glyph name="seven.tf" format="2">
-	<advance width="616"/>
+	<advance width="648"/>
 	<outline>
 		<contour>
-			<point x="186" y="0" type="line"/>
-			<point x="258" y="0" type="line"/>
-			<point x="274" y="16" type="line"/>
-			<point x="284" y="274"/>
-			<point x="374" y="546"/>
-			<point x="566" y="696" type="curve"/>
-			<point x="566" y="752" type="line"/>
-			<point x="550" y="768" type="line"/>
-			<point x="86" y="768" type="line"/>
-			<point x="70" y="752" type="line"/>
-			<point x="70" y="696" type="line"/>
-			<point x="86" y="680" type="line"/>
-			<point x="444" y="680" type="line"/>
-			<point x="444" y="672" type="line"/>
-			<point x="308" y="554"/>
-			<point x="170" y="294"/>
-			<point x="170" y="16" type="curve"/>
+			<point x="202" y="0" type="line"/>
+			<point x="274" y="0" type="line"/>
+			<point x="290" y="16" type="line"/>
+			<point x="300" y="274"/>
+			<point x="390" y="546"/>
+			<point x="582" y="696" type="curve"/>
+			<point x="582" y="752" type="line"/>
+			<point x="566" y="768" type="line"/>
+			<point x="102" y="768" type="line"/>
+			<point x="86" y="752" type="line"/>
+			<point x="86" y="696" type="line"/>
+			<point x="102" y="680" type="line"/>
+			<point x="460" y="680" type="line"/>
+			<point x="460" y="672" type="line"/>
+			<point x="324" y="554"/>
+			<point x="186" y="294"/>
+			<point x="186" y="16" type="curve"/>
 		</contour>
 	</outline>
 	<lib>
 		<dict>
-			<key>garden.font.calculated</key>
-			<string>beca21c6c16c514d823c6b4e3d53daa08878b560</string>
 			<key>com.runebender.markLabel</key>
 			<string>purple</string>
 			<key>public.markColor</key>
