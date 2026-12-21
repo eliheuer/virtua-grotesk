@@ -1,0 +1,95 @@
+{
+  "axes": [
+    {
+      "tag": "wght",
+      "name": "Weight",
+      "kind": "continuous",
+      "hidden": false,
+      "min": 100,
+      "default": 400,
+      "max": 900
+    },
+    {
+      "tag": "opsz",
+      "name": "Optical Size",
+      "kind": "continuous",
+      "hidden": false,
+      "min": 14,
+      "default": 14,
+      "max": 144,
+      "map": [[14, 14], [72, 144], [144, 144]]
+    }
+  ],
+  "bookmarks": {
+    "black": {
+      "at": {"opsz": 14, "wght": 900},
+      "coverage": "full"
+    },
+    "black_144pt": {
+      "at": {"opsz": 72, "wght": 900},
+      "coverage": "full"
+    },
+    "bold": {
+      "at": {"opsz": 14, "wght": 700},
+      "coverage": "full"
+    },
+    "bold_144pt": {
+      "at": {"opsz": 72, "wght": 700},
+      "coverage": "full"
+    },
+    "regular": {
+      "at": {"opsz": 14, "wght": 400},
+      "coverage": "full"
+    },
+    "regular_144pt": {
+      "at": {"opsz": 72, "wght": 400},
+      "coverage": "full"
+    },
+    "thin": {
+      "at": {"opsz": 14, "wght": 100},
+      "coverage": "full"
+    },
+    "thin_144pt": {
+      "at": {"opsz": 72, "wght": 100},
+      "coverage": "full"
+    }
+  },
+  "instances": [
+    {
+      "name": "Thin",
+      "at": {"opsz": 14, "wght": 100}
+    },
+    {
+      "name": "ExtraLight",
+      "at": {"opsz": 14, "wght": 200}
+    },
+    {
+      "name": "Light",
+      "at": {"opsz": 14, "wght": 300}
+    },
+    {
+      "name": "Regular",
+      "at": {"opsz": 14, "wght": 400}
+    },
+    {
+      "name": "Medium",
+      "at": {"opsz": 14, "wght": 500}
+    },
+    {
+      "name": "SemiBold",
+      "at": {"opsz": 14, "wght": 600}
+    },
+    {
+      "name": "Bold",
+      "at": {"opsz": 14, "wght": 700}
+    },
+    {
+      "name": "ExtraBold",
+      "at": {"opsz": 14, "wght": 800}
+    },
+    {
+      "name": "Black",
+      "at": {"opsz": 14, "wght": 900}
+    }
+  ]
+}

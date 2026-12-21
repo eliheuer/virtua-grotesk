@@ -13,6 +13,7 @@
 
 PYTHON = .venv/bin/python
 FGTOOLS = .venv/bin/fgtools
+LILUFO ?= lilufo
 # The revision that diff, check-changes and render compare with:
 # make diff BASE=<revision>
 BASE = main
@@ -64,9 +65,16 @@ venv: setup
 
 ##@ Build and test
 
+# make export-ufo
+# Materializes temporary UFO + DesignSpace files from sources/VirtuaGrotesk.lilufo/
+# into sources/.lilufo-build/ for fgtools/gftools compatibility.
+export-ufo: ## Export temporary UFO + DesignSpace from sources/VirtuaGrotesk.lilufo/
+	rm -rf sources/.lilufo-build
+	$(LILUFO) export-designspace sources/VirtuaGrotesk.lilufo -o sources/.lilufo-build
+
 # make build
 # Builds the fonts with the recipe and metadata preferences in sources/config.yaml.
-build: ## Build the variable font and the static fonts into fonts/ with fontc
+build: export-ufo ## Build the variable font and the static fonts into fonts/ with fontc
 	$(FGTOOLS) build
 
 # make test
@@ -165,9 +173,9 @@ reference-fonts: ## Download the reference fonts that CONTEXT.md lists into refe
 	$(FGTOOLS) fetch-reference-fonts --project
 
 # make runebender
-# Opens the designspace in the desktop editor via the runebender CLI.
-runebender: ## Open the designspace in Runebender
-	runebender sources/VirtuaGrotesk.designspace &
+# Opens the LILUFO source in the desktop editor via the runebender CLI.
+runebender: ## Open the LILUFO source in Runebender
+	runebender sources/VirtuaGrotesk.lilufo &
 
 ##@ Proofs and media
 

@@ -1,0 +1,26 @@
+{
+  "grid": {"structure_step": 8, "optical_step": 2, "allow_off_grid_handles": false},
+  "scripts": {
+    "hebr": {
+      "zones": {
+        "baseline": {"y": 0, "overshoot": 0},
+        "descender": {"y": -256, "overshoot": 0},
+        "hebrew_height": {"y": 640, "overshoot": 0}
+      }
+    },
+    "hrkt": {"em_box": [0, -256, 1024, 768], "body_frame": [64, -192, 960, 704]},
+    "latn": {
+      "controls": ["H", "O", "n", "o"],
+      "zones": {
+        "baseline": {"y": 0, "overshoot": -16},
+        "cap_height": {"y": 768, "overshoot": 16},
+        "descender": {"y": -256, "overshoot": 0},
+        "x_height": {"y": 576, "overshoot": 16}
+      },
+      "stems": {
+        "@bold": {"v_stem": [192, 16], "h_stem": [148, 22]},
+        "@regular": {"v_stem": [100, 8], "h_stem": [88, 10]}
+      }
+    }
+  }
+}

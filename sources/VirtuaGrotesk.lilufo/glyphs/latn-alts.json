@@ -1,0 +1,69 @@
+{
+  "format_shard": "glyphs",
+  "glyphs": {
+    "periodcentered.loclCAT": {
+      "script": "latn",
+      "export": true,
+      "status": "draft",
+      "mark_color": "#ff8000",
+      "origin": {
+        "at": "@regular",
+        "sha256": "12530d5659234e2d",
+        "width": 600,
+        "components": [
+          {
+            "id": "c0",
+            "base": "periodcentered",
+            "translate": [0, 0],
+            "rotate": 0,
+            "scale": [1, 1],
+            "skew": [0, 0],
+            "center": [0, 0]
+          }
+        ],
+        "contours": []
+      },
+      "samples": [
+        {"id": "bold", "at": "@bold", "sha256": "f8e5df75c1977e5a"},
+        {"id": "regular_144pt", "at": "@regular_144pt", "sha256": "0f1f24df5897f9bc", "width": 552},
+        {"id": "bold_144pt", "at": "@bold_144pt", "sha256": "74fd900d7eb50f28", "width": 552},
+        {"id": "thin", "at": "@thin", "sha256": "21f0421693f9c01d"},
+        {"id": "black", "at": "@black", "sha256": "434cd618d550672e"},
+        {"id": "thin_144pt", "at": "@thin_144pt", "sha256": "1574bf874b9d0940", "width": 552},
+        {"id": "black_144pt", "at": "@black_144pt", "sha256": "f2141a20c0716176", "width": 552}
+      ]
+    },
+    "periodcentered.loclCAT.case": {
+      "script": "latn",
+      "export": true,
+      "status": "draft",
+      "mark_color": "#ff8000",
+      "origin": {
+        "at": "@regular",
+        "sha256": "12530d5659234e2d",
+        "width": 600,
+        "components": [
+          {
+            "id": "c0",
+            "base": "periodcentered",
+            "translate": [0, 0],
+            "rotate": 0,
+            "scale": [1, 1],
+            "skew": [0, 0],
+            "center": [0, 0]
+          }
+        ],
+        "contours": []
+      },
+      "samples": [
+        {"id": "bold", "at": "@bold", "sha256": "f8e5df75c1977e5a"},
+        {"id": "regular_144pt", "at": "@regular_144pt", "sha256": "0f1f24df5897f9bc", "width": 552},
+        {"id": "bold_144pt", "at": "@bold_144pt", "sha256": "74fd900d7eb50f28", "width": 552},
+        {"id": "thin", "at": "@thin", "sha256": "21f0421693f9c01d"},
+        {"id": "black", "at": "@black", "sha256": "434cd618d550672e"},
+        {"id": "thin_144pt", "at": "@thin_144pt", "sha256": "1574bf874b9d0940", "width": 552},
+        {"id": "black_144pt", "at": "@black_144pt", "sha256": "f2141a20c0716176", "width": 552}
+      ]
+    }
+  }
+}
