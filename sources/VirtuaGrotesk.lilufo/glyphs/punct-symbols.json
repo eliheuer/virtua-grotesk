@@ -6128,21 +6128,48 @@
       "export": true,
       "status": "draft",
       "mark_color": "#ff8000",
-      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []}
+      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []},
+      "samples": [
+        {"id": "bold", "at": "@bold", "sha256": "f8e5df75c1977e5a"},
+        {"id": "regular_144pt", "at": "@regular_144pt", "sha256": "0e0f256e54552d08"},
+        {"id": "bold_144pt", "at": "@bold_144pt", "sha256": "029c24fbafc3b9ba"},
+        {"id": "thin", "at": "@thin", "sha256": "21f0421693f9c01d"},
+        {"id": "black", "at": "@black", "sha256": "434cd618d550672e"},
+        {"id": "thin_144pt", "at": "@thin_144pt", "sha256": "91fa9992692975c4"},
+        {"id": "black_144pt", "at": "@black_144pt", "sha256": "ec5dffa5006070e7"}
+      ]
     },
     "uni200C": {
       "unicodes": ["U+200C"],
       "export": true,
       "status": "draft",
       "mark_color": "#ff8000",
-      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []}
+      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []},
+      "samples": [
+        {"id": "bold", "at": "@bold", "sha256": "f8e5df75c1977e5a"},
+        {"id": "regular_144pt", "at": "@regular_144pt", "sha256": "0e0f256e54552d08"},
+        {"id": "bold_144pt", "at": "@bold_144pt", "sha256": "029c24fbafc3b9ba"},
+        {"id": "thin", "at": "@thin", "sha256": "21f0421693f9c01d"},
+        {"id": "black", "at": "@black", "sha256": "434cd618d550672e"},
+        {"id": "thin_144pt", "at": "@thin_144pt", "sha256": "91fa9992692975c4"},
+        {"id": "black_144pt", "at": "@black_144pt", "sha256": "ec5dffa5006070e7"}
+      ]
     },
     "uni200D": {
       "unicodes": ["U+200D"],
       "export": true,
       "status": "draft",
       "mark_color": "#ff8000",
-      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []}
+      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []},
+      "samples": [
+        {"id": "bold", "at": "@bold", "sha256": "f8e5df75c1977e5a"},
+        {"id": "regular_144pt", "at": "@regular_144pt", "sha256": "0e0f256e54552d08"},
+        {"id": "bold_144pt", "at": "@bold_144pt", "sha256": "029c24fbafc3b9ba"},
+        {"id": "thin", "at": "@thin", "sha256": "21f0421693f9c01d"},
+        {"id": "black", "at": "@black", "sha256": "434cd618d550672e"},
+        {"id": "thin_144pt", "at": "@thin_144pt", "sha256": "91fa9992692975c4"},
+        {"id": "black_144pt", "at": "@black_144pt", "sha256": "ec5dffa5006070e7"}
+      ]
     },
     "uni200E": {
       "unicodes": ["U+200E"],
@@ -6165,7 +6192,16 @@
       "export": true,
       "status": "draft",
       "mark_color": "#ff8000",
-      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []}
+      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []},
+      "samples": [
+        {"id": "bold", "at": "@bold", "sha256": "f8e5df75c1977e5a"},
+        {"id": "regular_144pt", "at": "@regular_144pt", "sha256": "0e0f256e54552d08"},
+        {"id": "bold_144pt", "at": "@bold_144pt", "sha256": "029c24fbafc3b9ba"},
+        {"id": "thin", "at": "@thin", "sha256": "21f0421693f9c01d"},
+        {"id": "black", "at": "@black", "sha256": "434cd618d550672e"},
+        {"id": "thin_144pt", "at": "@thin_144pt", "sha256": "91fa9992692975c4"},
+        {"id": "black_144pt", "at": "@black_144pt", "sha256": "ec5dffa5006070e7"}
+      ]
     },
     "uni2010": {
       "unicodes": ["U+2010"],
@@ -6204,14 +6240,32 @@
       "export": true,
       "status": "draft",
       "mark_color": "#ff8000",
-      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []}
+      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []},
+      "samples": [
+        {"id": "bold", "at": "@bold", "sha256": "f8e5df75c1977e5a"},
+        {"id": "regular_144pt", "at": "@regular_144pt", "sha256": "0e0f256e54552d08"},
+        {"id": "bold_144pt", "at": "@bold_144pt", "sha256": "029c24fbafc3b9ba"},
+        {"id": "thin", "at": "@thin", "sha256": "21f0421693f9c01d"},
+        {"id": "black", "at": "@black", "sha256": "434cd618d550672e"},
+        {"id": "thin_144pt", "at": "@thin_144pt", "sha256": "91fa9992692975c4"},
+        {"id": "black_144pt", "at": "@black_144pt", "sha256": "ec5dffa5006070e7"}
+      ]
     },
     "uni2029": {
       "unicodes": ["U+2029"],
       "export": true,
       "status": "draft",
       "mark_color": "#ff8000",
-      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []}
+      "origin": {"at": "@regular", "sha256": "a58754cc81bbc479", "width": 0, "contours": []},
+      "samples": [
+        {"id": "bold", "at": "@bold", "sha256": "f8e5df75c1977e5a"},
+        {"id": "regular_144pt", "at": "@regular_144pt", "sha256": "0e0f256e54552d08"},
+        {"id": "bold_144pt", "at": "@bold_144pt", "sha256": "029c24fbafc3b9ba"},
+        {"id": "thin", "at": "@thin", "sha256": "21f0421693f9c01d"},
+        {"id": "black", "at": "@black", "sha256": "434cd618d550672e"},
+        {"id": "thin_144pt", "at": "@thin_144pt", "sha256": "91fa9992692975c4"},
+        {"id": "black_144pt", "at": "@black_144pt", "sha256": "ec5dffa5006070e7"}
+      ]
     },
     "uni20B9": {
       "unicodes": ["U+20B9"],
